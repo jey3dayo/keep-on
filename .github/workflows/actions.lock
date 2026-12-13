@@ -23,7 +23,7 @@ workflows:
         - 'pnpm/action-setup@v6.1.0'
     '.github/workflows/pr-insights-labeler.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jey3dayo/pr-insights-labeler@v1.15.1'
+        - 'jey3dayo/pr-insights-labeler@v2.0.0'
     '.github/workflows/preview-cleanup.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
@@ -74,9 +74,9 @@ dependencies:
         commit: 'sha1-6be3c7ed4c21d4f76b208d351d95aac273ebb76d'
         owner_id: 216188
         repo_id: 738284564
-    'jey3dayo/pr-insights-labeler@v1.15.1':
-        ref: 'v1.15.1'
-        commit: 'sha1-19045111c0318d811e60d49706878074df2c3593'
+    'jey3dayo/pr-insights-labeler@v2.0.0':
+        ref: 'v2.0.0'
+        commit: 'sha1-4f17e98ded4f9fbfa04cffb2c871cc2ad4c6504d'
         owner_id: 16203828
         repo_id: 1076550331
     'pnpm/action-setup@v6.1.0':

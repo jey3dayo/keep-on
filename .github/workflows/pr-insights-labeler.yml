@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 0
 
       - name: Apply PR Insights Labels
-        uses: jey3dayo/pr-insights-labeler@v1.15.1
+        uses: jey3dayo/pr-insights-labeler@v2.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
