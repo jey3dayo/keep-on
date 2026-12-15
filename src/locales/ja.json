@@ -1,4 +1,18 @@
 {
+  "dashboard": {
+    "metaTitle": "ダッシュボード - KeepOn",
+    "metaDescription": "あなたの習慣追踪の進捗状況とアクティビティを一目で確認。今日の達成状況、習慣の連続記録（ストリーク）、統計情報をダッシュボードでチェック。",
+    "shareDescription": "習慣追踪の進捗状況とアクティビティを一目で確認",
+    "today": "今日の習慣",
+    "progress": "{{active}} / {{total}} 完了",
+    "pages": "習慣ページ",
+    "carousel": "カルーセル",
+    "page": "ページ {{number}}",
+    "undo": "{{name}}のチェックインを取り消す",
+    "checkin": "{{name}}をチェックイン",
+    "decrease": "チェックインを減らす",
+    "increase": "チェックインを増やす"
+  },
   "analytics": {
     "metaDescription": "習慣の達成率、トレンド、統計情報を可視化。長期的なパフォーマンス分析で、より良い習慣形成のためのインサイトを得られます。",
     "shareDescription": "習慣のトレンドと統計を分析・可視化",

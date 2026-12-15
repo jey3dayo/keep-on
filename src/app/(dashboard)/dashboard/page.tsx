@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { SIGN_IN_PATH } from '@/constants/auth'
 import { getHabitsCacheSnapshot } from '@/lib/cache/habit-cache'
 import { withDbRetry } from '@/lib/db-retry'
+import i18n from '@/lib/i18n-server'
 import {
   createRequestMeta,
   formatError,
@@ -21,14 +22,13 @@ import type { HabitWithProgress } from '@/types/habit'
 import { DashboardWrapper } from './DashboardWrapper'
 
 export const metadata: Metadata = {
-  description:
-    'あなたの習慣追踪の進捗状況とアクティビティを一目で確認。今日の達成状況、習慣の連続記録（ストリーク）、統計情報をダッシュボードでチェック。',
+  description: i18n.t('dashboard.metaDescription'),
   openGraph: {
-    description: '習慣追踪の進捗状況とアクティビティを一目で確認',
-    title: 'ダッシュボード - KeepOn',
+    description: i18n.t('dashboard.shareDescription'),
+    title: i18n.t('dashboard.metaTitle'),
     type: 'website',
   },
-  title: 'ダッシュボード - KeepOn',
+  title: i18n.t('dashboard.metaTitle'),
 }
 
 export default async function DashboardPage() {
