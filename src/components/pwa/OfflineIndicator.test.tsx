@@ -1,3 +1,4 @@
+import '@/lib/i18n'
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { OfflineIndicator } from './OfflineIndicator'
