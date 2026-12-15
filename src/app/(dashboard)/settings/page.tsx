@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-
 import { PageShell } from '@/components/PageShell'
 import { AccountSettings } from '@/components/settings/AccountSettings'
 import { DayStartHourSettings } from '@/components/settings/DayStartHourSettings'
@@ -9,17 +8,17 @@ import { ThemeSettings } from '@/components/settings/ThemeSettings'
 import { WeekStartSettings } from '@/components/settings/WeekStartSettings'
 import { SIGN_IN_PATH } from '@/constants/auth'
 import { COLOR_THEME_COOKIE_KEY, isColorTheme } from '@/constants/theme'
+import i18n from '@/lib/i18n-server'
 import { syncUser } from '@/lib/user'
 
 export const metadata: Metadata = {
-  description:
-    'アプリの表示設定、テーマカスタマイズ、週の開始日の設定など、KeepOnを快適に使うための各種設定を管理できます。',
+  description: i18n.t('settings.metaDescription'),
   openGraph: {
-    description: 'アプリの表示と動作をカスタマイズ',
-    title: '設定 - KeepOn',
+    description: i18n.t('settings.shareDescription'),
+    title: i18n.t('settings.metaTitle'),
     type: 'website',
   },
-  title: '設定 - KeepOn',
+  title: i18n.t('settings.metaTitle'),
 }
 
 export default async function SettingsPage() {
@@ -36,7 +35,7 @@ export default async function SettingsPage() {
   return (
     <PageShell>
       <header>
-        <p className="text-muted-foreground">アプリの表示をカスタマイズできます。</p>
+        <p className="text-muted-foreground">{i18n.t('settings.intro')}</p>
       </header>
       <section className="grid min-w-0 gap-6 lg:grid-cols-2">
         <ThemeSettings className="min-w-0" initialColorTheme={initialColorTheme} />
