@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/basics/Icon'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
@@ -13,9 +14,10 @@ export interface DashboardStatsCardProps {
 }
 
 export function DashboardStatsCard({ type, value, total, suffix, className }: DashboardStatsCardProps) {
+  const { t } = useTranslation()
   const isProgress = type === 'progress'
   const icon = isProgress ? 'check' : 'flame'
-  const label = isProgress ? '今日の進捗' : '総ストリーク'
+  const label = isProgress ? t('habits.list.progress') : t('habits.list.streak')
   const iconBgColor = isProgress ? 'bg-accent/20' : 'bg-orange-500/20'
   const iconColor = isProgress ? 'text-accent' : 'text-orange-500'
 

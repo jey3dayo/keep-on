@@ -3,6 +3,7 @@
 import { Calendar } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { type KeyboardEvent, useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AddHabitButton } from '@/components/basics/Button'
 import { DashboardStatsCard } from '@/components/dashboard/DashboardStatsCard'
 import type { OptimisticRollback } from '@/components/habits/types'
@@ -59,6 +60,7 @@ export function HabitListView({
   totalDaily,
   totalStreak,
 }: HabitListViewProps) {
+  const { t } = useTranslation()
   const [drawerState, setDrawerState] = useState<{ open: boolean; habit: HabitWithProgress | null }>({
     habit: null,
     open: false,
@@ -73,10 +75,10 @@ export function HabitListView({
   // 件数はセグメント内に置かず、選択中フィルタの結果としてリスト見出し位置に 1 箇所だけ出す
   const countCaption = useMemo(() => {
     if (periodFilter === 'all') {
-      return `${filteredHabits.length}件`
+      return t('habits.list.total', { total: filteredHabits.length })
     }
-    return `${filteredHabits.length}件 / 全${sourceHabitCount}件`
-  }, [filteredHabits.length, periodFilter, sourceHabitCount])
+    return t('habits.list.filtered', { total: sourceHabitCount, visible: filteredHabits.length })
+  }, [filteredHabits.length, periodFilter, sourceHabitCount, t])
 
   const sortedHabits = useMemo(() => {
     return filteredHabits.map((habit, index) => ({
@@ -124,7 +126,7 @@ export function HabitListView({
             <div className="min-w-0">
               <p className="text-foreground/70 text-xs tracking-wide">{todayLabel}</p>
               {/* ページの h1 は SiteHeader が持つ。ここはセクション見出しなので h2 */}
-              <h2 className="font-semibold text-2xl text-foreground">習慣一覧</h2>
+              <h2 className="font-semibold text-2xl text-foreground">{t('habits.list.title')}</h2>
             </div>
           </div>
 
@@ -137,7 +139,7 @@ export function HabitListView({
             />
             <DashboardStatsCard
               className="border-border/60 bg-card/90 shadow-sm"
-              suffix="日"
+              suffix={t('habits.list.days')}
               type="streak"
               value={totalStreak}
             />
@@ -154,9 +156,9 @@ export function HabitListView({
                 <Calendar className="h-8 w-8 text-muted-foreground" />
               </div>
               <p className="mb-4 font-semibold text-base text-foreground">
-                {periodFilter === 'archived' ? 'アーカイブ済みの習慣はありません' : 'アクティブな習慣がありません'}
+                {periodFilter === 'archived' ? t('habits.list.emptyArchived') : t('habits.list.emptyActive')}
               </p>
-              <AddHabitButton onClick={onAddHabit}>習慣を追加</AddHabitButton>
+              <AddHabitButton onClick={onAddHabit}>{t('habits.presetSelector.title')}</AddHabitButton>
             </div>
           ) : (
             sortedHabits.map(({ habit, completed }) => (
@@ -172,7 +174,7 @@ export function HabitListView({
           )}
           {filteredHabits.length > 0 && (
             <div className="mt-6 flex justify-center">
-              <AddHabitButton onClick={onAddHabit}>習慣を追加</AddHabitButton>
+              <AddHabitButton onClick={onAddHabit}>{t('habits.presetSelector.title')}</AddHabitButton>
             </div>
           )}
         </div>
@@ -223,13 +225,13 @@ function HabitListCardItem({
   )
 }
 
-const PERIOD_SEGMENTS: readonly { label: string; value: HabitsPeriodFilter }[] = [
-  { label: 'すべて', value: 'all' },
+const PERIOD_SEGMENTS = [
+  { labelKey: 'habits.list.all', value: 'all' },
   { label: PERIOD_DISPLAY_NAME.daily, value: 'daily' },
   { label: PERIOD_DISPLAY_NAME.weekly, value: 'weekly' },
   { label: PERIOD_DISPLAY_NAME.monthly, value: 'monthly' },
-  { label: 'アーカイブ済み', value: 'archived' },
-]
+  { labelKey: 'habits.list.archived', value: 'archived' },
+] as const
 
 function arrowDelta(key: string) {
   if (key === 'ArrowRight' || key === 'ArrowDown') {
@@ -252,6 +254,7 @@ export function PeriodSegmentedControl({
   onChange: (value: HabitsPeriodFilter) => void
   value: HabitsPeriodFilter
 }) {
+  const { t } = useTranslation()
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
       const delta = arrowDelta(event.key)
@@ -270,7 +273,7 @@ export function PeriodSegmentedControl({
 
   return (
     <div
-      aria-label="期間で絞り込む"
+      aria-label={t('habits.list.filter')}
       className="flex items-stretch gap-1 rounded-full bg-muted/60 p-1"
       onKeyDown={handleKeyDown}
       role="radiogroup"
@@ -279,7 +282,7 @@ export function PeriodSegmentedControl({
         <PeriodSegment
           active={value === segment.value}
           key={segment.value}
-          label={segment.label}
+          label={'labelKey' in segment ? t(segment.labelKey) : segment.label}
           onSelect={onChange}
           value={segment.value}
         />
