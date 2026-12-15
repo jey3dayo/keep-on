@@ -1,4 +1,5 @@
 import type { FC } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface HabitIconPreviewProps {
   backgroundColor: string
@@ -6,6 +7,7 @@ interface HabitIconPreviewProps {
 }
 
 export function HabitIconPreview({ IconComponent, backgroundColor }: HabitIconPreviewProps) {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col items-center gap-4">
       <div
@@ -14,7 +16,7 @@ export function HabitIconPreview({ IconComponent, backgroundColor }: HabitIconPr
       >
         <IconComponent className="h-12 w-12 text-background" />
       </div>
-      <p className="text-muted-foreground text-xs">アイコンと色を選択</p>
+      <p className="text-muted-foreground text-xs">{t('habits.preview.icon')}</p>
     </div>
   )
 }

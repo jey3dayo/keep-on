@@ -42,6 +42,22 @@
     }
   },
   "habits": {
+    "detail": {
+      "metaTitle": "習慣詳細 - KeepOn",
+      "archived": "アーカイブ",
+      "frequency": "{{period}} · {{frequency}}回",
+      "edit": "編集",
+      "checkins": "総チェックイン",
+      "skips": "スキップ回数",
+      "history": "チェックイン履歴（過去6ヶ月）"
+    },
+    "preview": {
+      "title": "プレビュー",
+      "icon": "アイコンと色を選択",
+      "streak": "日連続",
+      "progress": "今日の進捗"
+    },
+    "update": "更新",
     "form": {
       "back": "戻る",
       "titleNew": "新しい習慣",

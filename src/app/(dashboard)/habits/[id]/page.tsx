@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { SIGN_IN_PATH } from '@/constants/auth'
 import { DEFAULT_HABIT_COLOR, PERIOD_DISPLAY_NAME, weekStartToDay } from '@/constants/habit'
 import { getColorById, getIconById } from '@/constants/habit-data'
+import i18n from '@/lib/i18n-server'
 import { createRequestMeta, logInfo, logSpan, logSpanOptional } from '@/lib/logging'
 import { getHabitById } from '@/lib/queries/habit'
 import { getHabitCalendarData } from '@/lib/queries/habit-calendar'
@@ -19,7 +20,7 @@ import { syncUser } from '@/lib/user'
 import type { HabitIdPageProps } from '@/types/route'
 
 export async function generateMetadata({ params: _params }: HabitIdPageProps): Promise<Metadata> {
-  return { title: '習慣詳細 - KeepOn' }
+  return { title: i18n.t('habits.detail.metaTitle') }
 }
 
 export default async function HabitDetailPage({ params }: HabitIdPageProps) {
@@ -79,7 +80,7 @@ export default async function HabitDetailPage({ params }: HabitIdPageProps) {
         <Button asChild size="sm" variant="ghost">
           <Link className="relative after:absolute after:-inset-y-1.5 after:content-['']" href="/habits">
             <ChevronLeft className="h-4 w-4" />
-            戻る
+            {i18n.t('habits.form.back')}
           </Link>
         </Button>
         <div className="flex flex-1 items-center gap-3">
@@ -94,12 +95,12 @@ export default async function HabitDetailPage({ params }: HabitIdPageProps) {
               <h2 className="min-w-0 truncate font-bold text-2xl text-foreground">{habit.name}</h2>
               {habit.archived ? (
                 <span className="shrink-0 whitespace-nowrap rounded-full border border-muted-foreground/30 px-2 py-0.5 font-medium text-muted-foreground text-xs">
-                  アーカイブ
+                  {i18n.t('habits.detail.archived')}
                 </span>
               ) : null}
             </div>
             <p className="text-muted-foreground text-sm">
-              {periodLabel} · {habit.frequency}回
+              {i18n.t('habits.detail.frequency', { frequency: habit.frequency, period: periodLabel })}
             </p>
           </div>
         </div>
@@ -109,7 +110,7 @@ export default async function HabitDetailPage({ params }: HabitIdPageProps) {
             href={`/habits/${habit.id}/edit`}
           >
             <Pencil className="mr-1.5 h-4 w-4" />
-            編集
+            {i18n.t('habits.detail.edit')}
           </Link>
         </Button>
       </div>
@@ -122,7 +123,7 @@ export default async function HabitDetailPage({ params }: HabitIdPageProps) {
             <span className="font-bold text-2xl" style={{ color: colorData.color }}>
               {totalCheckins}
             </span>
-            <span className="text-center text-muted-foreground text-xs">総チェックイン</span>
+            <span className="text-center text-muted-foreground text-xs">{i18n.t('habits.detail.checkins')}</span>
           </CardContent>
         </Card>
         <Card>
@@ -131,7 +132,7 @@ export default async function HabitDetailPage({ params }: HabitIdPageProps) {
             <span className="font-bold text-2xl" style={{ color: colorData.color }}>
               {skipDates.length}
             </span>
-            <span className="text-center text-muted-foreground text-xs">スキップ回数</span>
+            <span className="text-center text-muted-foreground text-xs">{i18n.t('habits.detail.skips')}</span>
           </CardContent>
         </Card>
         <Card>
@@ -140,7 +141,7 @@ export default async function HabitDetailPage({ params }: HabitIdPageProps) {
             <span className="font-bold text-2xl" style={{ color: colorData.color }}>
               {habit.frequency}
             </span>
-            <span className="text-center text-muted-foreground text-xs">目標回数</span>
+            <span className="text-center text-muted-foreground text-xs">{i18n.t('habits.form.frequencyLabel')}</span>
           </CardContent>
         </Card>
       </div>
@@ -148,7 +149,7 @@ export default async function HabitDetailPage({ params }: HabitIdPageProps) {
       {/* Calendar Heatmap */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">チェックイン履歴（過去6ヶ月）</CardTitle>
+          <CardTitle className="text-base">{i18n.t('habits.detail.history')}</CardTitle>
         </CardHeader>
         {/*
             狭幅（sm未満）ではセルのタップ領域が44pxに届かないため、カード側の水平paddingを

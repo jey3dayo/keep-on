@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 
@@ -12,6 +13,7 @@ interface RouteModalProps {
 }
 
 export function RouteModal({ title, children, compact }: RouteModalProps) {
+  const { t } = useTranslation()
   const router = useRouter()
 
   const handleOpenChange = useCallback(
@@ -44,7 +46,7 @@ export function RouteModal({ title, children, compact }: RouteModalProps) {
       >
         <div className="flex h-full flex-col overflow-hidden">
           {compact ? (
-            <SheetTitle className="sr-only">{title ?? '習慣を追加'}</SheetTitle>
+            <SheetTitle className="sr-only">{title ?? t('habits.presetSelector.title')}</SheetTitle>
           ) : (
             title && (
               <SheetHeader className="flex-shrink-0 pb-2">
