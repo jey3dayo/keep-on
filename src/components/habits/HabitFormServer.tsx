@@ -442,8 +442,9 @@ export function HabitFormServer({
   const watchedFrequency = form.watch('frequency')
   const watchedName = form.watch('name')
 
-  const selectedColorValue = getColorById(watchedColor || DEFAULT_HABIT_COLOR).color
-  const selectedColorForeground = getColorById(watchedColor || DEFAULT_HABIT_COLOR).foreground
+  const { color: selectedColorValue, foreground: selectedColorForeground } = getColorById(
+    watchedColor || DEFAULT_HABIT_COLOR
+  )
   const SelectedIconComponent = getIconById(watchedIcon || DEFAULT_HABIT_ICON).icon
   const currentPeriod = getPeriodById(watchedPeriod || DEFAULT_HABIT_PERIOD)
   const submitContent = isSaving ? <Check className="h-5 w-5" /> : resolvedSubmitLabel
