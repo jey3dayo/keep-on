@@ -95,6 +95,24 @@
         "error": "進捗のリセットに失敗しました"
       }
     },
+    "calendar": {
+      "addError": "チェックインの追加に失敗しました",
+      "clearError": "チェックインの削除に失敗しました",
+      "removeSkipError": "スキップの解除に失敗しました",
+      "limitReached": "この期間のチェックイン上限に達しています",
+      "clearSuccess": "{{date}}の{{total}}件を削除しました",
+      "undo": "取り消す",
+      "restoreLimit": "復元できませんでした（{{reason}}）",
+      "restoreError": "復元できませんでした。しばらくしてからもう一度お試しください",
+      "restored": "{{restored}}/{{total}}件を復元しました",
+      "remainingLimit": "残り{{remaining}}件はこの期間の上限のため復元できませんでした",
+      "remainingError": "残り{{remaining}}件は復元できませんでした",
+      "legendCheckin": "チェックイン（達成率に応じて濃く表示）",
+      "legendSkip": "スキップ",
+      "legendMissed": "未達成",
+      "legendStep": "{{step}}/{{frequency}}回",
+      "empty": "セルをタップすると、日付と回数がここに表示されます"
+    },
     "presetSelector": {
       "closeLabel": "習慣追加を閉じる",
       "title": "習慣を追加",
