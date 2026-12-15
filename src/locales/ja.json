@@ -1,4 +1,46 @@
 {
+  "analytics": {
+    "metaDescription": "習慣の達成率、トレンド、統計情報を可視化。長期的なパフォーマンス分析で、より良い習慣形成のためのインサイトを得られます。",
+    "shareDescription": "習慣のトレンドと統計を分析・可視化",
+    "metaTitle": "アナリティクス - KeepOn",
+    "intro": "習慣の達成状況とトレンドを確認できます。",
+    "stats": {
+      "completedToday": "今日の達成数",
+      "checkins": "チェックイン数",
+      "activity": "活動率",
+      "streak": "総ストリーク",
+      "streakNote": "連続達成の合計",
+      "total": "総チェックイン",
+      "totalNote": "これまでの記録",
+      "activeHabits": "{{active}} / {{total}} 進行中"
+    },
+    "week": {
+      "title": "直近7日間のアクティビティ",
+      "activeDays": "アクティブ日数",
+      "peakDay": "最多の日",
+      "average": "平均",
+      "range": "直近7日: {{rangeLabel}}",
+      "days": "アクティブ日数 {{days}}/7",
+      "total": "合計 {{total}} 回",
+      "peak": "最多 {{day}} {{checkins}} 回",
+      "checkins": "{{day}} のチェックイン数: {{checkins}}",
+      "daysValue": "{{days}}/7 日",
+      "peakValue": "{{day}}・{{checkins}} 回",
+      "averageValue": "{{average}} 回/日",
+      "summary": "直近7日（{{rangeLabel}}）の合計 {{total}} 回・平均 {{average}} 回/日"
+    },
+    "period": {
+      "title": "期間別活動率",
+      "description": "現在の期間における進行状況",
+      "progress": "{{active}}/{{total}} 進行中",
+      "achievement": "達成率 {{progress}}%"
+    },
+    "empty": {
+      "title": "まだ習慣がありません",
+      "description": "最初の習慣を作成すると、達成状況やトレンドがここに表示されます。",
+      "create": "習慣を作成"
+    }
+  },
   "habits": {
     "form": {
       "back": "戻る",
