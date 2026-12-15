@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/basics/Button'
 import { HabitArchiveDialog } from '@/components/habits/HabitArchiveDialog'
 import { HabitDeleteDialog } from '@/components/habits/HabitDeleteDialog'
@@ -39,6 +40,7 @@ export function HabitActionDrawer({
   onSkip,
   onUnSkip,
 }: HabitActionDrawerProps) {
+  const { t } = useTranslation()
   const router = useRouter()
   const [dialogType, setDialogType] = useState<'reset' | 'archive' | 'delete' | null>(null)
   const [activeHabit, setActiveHabit] = useState<HabitWithProgress | null>(null)
@@ -178,7 +180,7 @@ export function HabitActionDrawer({
         {/* 下端固定の Drawer なので iOS のホームインジケータ分を確保する */}
         <DrawerContent className="pb-[env(safe-area-inset-bottom)]">
           <DrawerHeader className="text-left">
-            <DrawerTitle>習慣の操作</DrawerTitle>
+            <DrawerTitle>{t('habits.actions.title')}</DrawerTitle>
             <DrawerDescription>{activeHabit?.name}</DrawerDescription>
           </DrawerHeader>
           <div className="grid grid-cols-2 gap-2 p-4 pt-0">
@@ -190,29 +192,29 @@ export function HabitActionDrawer({
                   </div>
                 ) : null}
                 <Button className="col-span-2" onClick={handleDelete} variant="outline">
-                  完全に削除
+                  {t('habits.dialog.delete.trigger')}
                 </Button>
               </>
             ) : (
               <>
                 <Button className="col-span-2" onClick={handleEdit} variant="outline">
-                  編集
+                  {t('habits.actions.edit')}
                 </Button>
 
                 <Button className="col-span-2" onClick={handleViewDetail} variant="outline">
-                  カレンダー履歴を見る
+                  {t('habits.actions.history')}
                 </Button>
 
                 {onSkip || onUnSkip ? (
                   <Button className="col-span-2" disabled={isSkipping} onClick={handleSkipToggle} variant="outline">
-                    {activeHabit?.skippedToday ? '今日のスキップを解除' : '今日をスキップ（ストリーク維持）'}
+                    {activeHabit?.skippedToday ? t('habits.actions.unskip') : t('habits.actions.skip')}
                   </Button>
                 ) : null}
                 <Button className="col-span-2" onClick={handleReset} variant="outline">
-                  進捗をリセット
+                  {t('habits.dialog.reset.trigger')}
                 </Button>
                 <Button className="col-span-2" onClick={handleArchive} variant="outline">
-                  アーカイブ
+                  {t('habits.dialog.archive.trigger')}
                 </Button>
               </>
             )}

@@ -3,6 +3,7 @@
 import { ArchiveRestore, Loader2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { unarchiveHabitAction } from '@/app/actions/habits/unarchive'
 import { IconLabelButton } from '@/components/basics/IconLabelButton'
@@ -16,6 +17,7 @@ interface HabitUnarchiveButtonProps {
 }
 
 export function HabitUnarchiveButton({ habitId, iconOnly = false, onOptimistic }: HabitUnarchiveButtonProps) {
+  const { t } = useTranslation()
   const router = useRouter()
   const [isRestoring, setIsRestoring] = useState(false)
 
@@ -27,7 +29,7 @@ export function HabitUnarchiveButton({ habitId, iconOnly = false, onOptimistic }
       const result = await unarchiveHabitAction(habitId)
 
       if (result.ok) {
-        toast.success('習慣を復元しました')
+        toast.success(t('habits.actions.restored'))
         router.refresh()
         return
       }
@@ -35,20 +37,20 @@ export function HabitUnarchiveButton({ habitId, iconOnly = false, onOptimistic }
       if (rollback) {
         rollback()
       }
-      toast.error('復元に失敗しました', {
+      toast.error(t('habits.actions.restoreError'), {
         description: formatSerializableError(result.error),
       })
     } catch {
       if (rollback) {
         rollback()
       }
-      toast.error('復元に失敗しました', {
+      toast.error(t('habits.actions.restoreError'), {
         description: GENERIC_ACTION_ERROR_MESSAGE,
       })
     } finally {
       setIsRestoring(false)
     }
-  }, [habitId, onOptimistic, router])
+  }, [habitId, onOptimistic, router, t])
 
   const icon = isRestoring ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArchiveRestore className="h-4 w-4" />
 
@@ -61,7 +63,7 @@ export function HabitUnarchiveButton({ habitId, iconOnly = false, onOptimistic }
       disabled={isRestoring}
       icon={icon}
       iconOnly={iconOnly}
-      label="復元"
+      label={t('habits.actions.restore')}
       onClick={handleUnarchive}
       size={iconOnly ? undefined : 'sm'}
       variant="outline"

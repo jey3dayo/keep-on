@@ -11,6 +11,7 @@ import { COMPLETION_THRESHOLD } from '@/constants/habit'
 import { useSyncContext } from '@/contexts/SyncContext'
 import { useBeforeUnload } from '@/hooks/useBeforeUnload'
 import { useOfflineCheckin } from '@/hooks/useOfflineCheckin'
+import i18n from '@/lib/i18n'
 import { getClientCookie, setClientCookie } from '@/lib/utils/cookies'
 import { formatDateKey } from '@/lib/utils/date'
 import { appToast } from '@/lib/utils/toast'
@@ -302,13 +303,13 @@ export function useHabitCheckinQueue(habits: HabitWithProgress[]): UseHabitCheck
 
       // Server Actionから返されたエラーメッセージを表示（一度だけ）
       if (result && 'error' in result) {
-        appToast.error('チェックインの切り替えに失敗しました', result.error)
+        appToast.error(i18n.t('habits.actions.checkinError'), result.error)
       } else {
-        appToast.error('チェックインの切り替えに失敗しました', error)
+        appToast.error(i18n.t('habits.actions.checkinError'), error)
       }
     } catch (error) {
       // 予期しないエラーのみキャッチ（Server Actionの結果ではない）
-      appToast.error('チェックインの切り替えに失敗しました', error)
+      appToast.error(i18n.t('habits.actions.checkinError'), error)
     } finally {
       if (shouldRollback && task.rollback) {
         task.rollback()
@@ -407,7 +408,7 @@ export function useHabitCheckinQueue(habits: HabitWithProgress[]): UseHabitCheck
         startSync(habitId)
         enqueueOfflineCheckin(habitId, options.isRemove ? 'remove' : 'add', dateKey, occurredAt)
           .catch(() => {
-            appToast.error('オフラインキューへの保存に失敗しました')
+            appToast.error(i18n.t('habits.actions.queueError'))
             updateHabitProgress(habitId, -options.delta)
           })
           .finally(() => {
@@ -465,9 +466,9 @@ export function useHabitCheckinQueue(habits: HabitWithProgress[]): UseHabitCheck
     const now = new Date()
     const result = await addSkipAction(habitId, formatDateKey(now), now.toISOString())
     if (result.ok) {
-      appToast.success('今日をスキップしました（ストリーク維持）')
+      appToast.success(i18n.t('habits.actions.skipped'))
     } else {
-      appToast.error('スキップの設定に失敗しました')
+      appToast.error(i18n.t('habits.actions.skipError'))
     }
   }, [])
 
@@ -475,9 +476,9 @@ export function useHabitCheckinQueue(habits: HabitWithProgress[]): UseHabitCheck
     const now = new Date()
     const result = await removeSkipAction(habitId, undefined, now.toISOString())
     if (result.ok) {
-      appToast.success('スキップを解除しました')
+      appToast.success(i18n.t('habits.actions.unskipped'))
     } else {
-      appToast.error('スキップの解除に失敗しました')
+      appToast.error(i18n.t('habits.actions.unskipError'))
     }
   }, [])
 

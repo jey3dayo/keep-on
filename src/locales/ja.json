@@ -68,6 +68,22 @@
         "updateErrorTitle": "習慣の更新に失敗しました"
       }
     },
+    "actions": {
+      "title": "習慣の操作",
+      "edit": "編集",
+      "history": "カレンダー履歴を見る",
+      "unskip": "今日のスキップを解除",
+      "skip": "今日をスキップ（ストリーク維持）",
+      "restore": "復元",
+      "restored": "習慣を復元しました",
+      "restoreError": "復元に失敗しました",
+      "checkinError": "チェックインの切り替えに失敗しました",
+      "queueError": "オフラインキューへの保存に失敗しました",
+      "skipped": "今日をスキップしました（ストリーク維持）",
+      "skipError": "スキップの設定に失敗しました",
+      "unskipped": "スキップを解除しました",
+      "unskipError": "スキップの解除に失敗しました"
+    },
     "dialog": {
       "cancel": "キャンセル",
       "delete": {
