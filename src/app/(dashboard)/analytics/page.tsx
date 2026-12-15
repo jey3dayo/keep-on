@@ -8,6 +8,7 @@ import { PageShell } from '@/components/PageShell'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { SIGN_IN_PATH } from '@/constants/auth'
 import { PERIOD_DISPLAY_NAME, PERIODS, type Period } from '@/constants/habit'
+import i18n from '@/lib/i18n-server'
 import { createRequestMeta, logInfo, logSpan, logSpanOptional } from '@/lib/logging'
 import { getCheckinCountsByDateRange, getCheckinsByUserAndDate, getTotalCheckinsByUserId } from '@/lib/queries/checkin'
 import { getHabitsWithProgress } from '@/lib/queries/habit'
@@ -17,14 +18,13 @@ import { syncUser } from '@/lib/user'
 import { formatDateKey, parseDateKey } from '@/lib/utils/date'
 
 export const metadata: Metadata = {
-  description:
-    '習慣の達成率、トレンド、統計情報を可視化。長期的なパフォーマンス分析で、より良い習慣形成のためのインサイトを得られます。',
+  description: i18n.t('analytics.metaDescription'),
   openGraph: {
-    description: '習慣のトレンドと統計を分析・可視化',
-    title: 'アナリティクス - KeepOn',
+    description: i18n.t('analytics.shareDescription'),
+    title: i18n.t('analytics.metaTitle'),
     type: 'website',
   },
-  title: 'アナリティクス - KeepOn',
+  title: i18n.t('analytics.metaTitle'),
 }
 
 const periodStyles: Record<Period, { accent: string; bar: string; badge: string }> = {
@@ -143,19 +143,22 @@ export default async function AnalyticsPage() {
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full border border-border/60 bg-card px-2.5 py-1 text-muted-foreground text-xs">
-            直近7日: {rangeLabel}
+            {i18n.t('analytics.week.range', { rangeLabel })}
           </span>
         </div>
-        <p className="text-muted-foreground">習慣の達成状況とトレンドを確認できます。</p>
+        <p className="text-muted-foreground">{i18n.t('analytics.intro')}</p>
         <div className="flex flex-wrap gap-2 text-muted-foreground text-xs">
           <span className="rounded-full border border-border/60 bg-card px-2.5 py-1">
-            アクティブ日数 {numberFormatter.format(activityActiveDays)}/7
+            {i18n.t('analytics.week.days', { days: numberFormatter.format(activityActiveDays) })}
           </span>
           <span className="rounded-full border border-border/60 bg-card px-2.5 py-1">
-            合計 {numberFormatter.format(activityTotal)} 回
+            {i18n.t('analytics.week.total', { total: numberFormatter.format(activityTotal) })}
           </span>
           <span className="rounded-full border border-border/60 bg-card px-2.5 py-1">
-            最多 {activityPeak.label} {numberFormatter.format(activityPeak.count)} 回
+            {i18n.t('analytics.week.peak', {
+              checkins: numberFormatter.format(activityPeak.count),
+              day: activityPeak.label,
+            })}
           </span>
         </div>
       </header>
@@ -170,8 +173,8 @@ export default async function AnalyticsPage() {
               accentBar="bg-accent"
               accentBg="bg-accent/20"
               icon="check"
-              label="今日の達成数"
-              note="チェックイン数"
+              label={i18n.t('analytics.stats.completedToday')}
+              note={i18n.t('analytics.stats.checkins')}
               value={numberFormatter.format(todayCheckins.length)}
             />
             <StatCard
@@ -179,8 +182,11 @@ export default async function AnalyticsPage() {
               accentBar="bg-emerald-500 dark:bg-emerald-400"
               accentBg="bg-emerald-500/15 dark:bg-emerald-400/15"
               icon="target"
-              label="活動率"
-              note={`${numberFormatter.format(activeHabits)} / ${numberFormatter.format(totalHabits)} 進行中`}
+              label={i18n.t('analytics.stats.activity')}
+              note={i18n.t('analytics.stats.activeHabits', {
+                active: numberFormatter.format(activeHabits),
+                total: numberFormatter.format(totalHabits),
+              })}
               progress={activeRate}
               value={`${numberFormatter.format(activeRate)}%`}
             />
@@ -189,8 +195,8 @@ export default async function AnalyticsPage() {
               accentBar="bg-orange-500 dark:bg-orange-400"
               accentBg="bg-orange-500/15 dark:bg-orange-400/15"
               icon="flame"
-              label="総ストリーク"
-              note="連続達成の合計"
+              label={i18n.t('analytics.stats.streak')}
+              note={i18n.t('analytics.stats.streakNote')}
               value={numberFormatter.format(totalStreak)}
             />
             <StatCard
@@ -198,8 +204,8 @@ export default async function AnalyticsPage() {
               accentBar="bg-sky-500 dark:bg-sky-400"
               accentBg="bg-sky-500/15 dark:bg-sky-400/15"
               icon="circle-check"
-              label="総チェックイン"
-              note="これまでの記録"
+              label={i18n.t('analytics.stats.total')}
+              note={i18n.t('analytics.stats.totalNote')}
               value={numberFormatter.format(totalCheckins)}
             />
           </section>
@@ -207,10 +213,15 @@ export default async function AnalyticsPage() {
           <section className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
             <Card className="border-border/60 bg-card/80 shadow-sm">
               <CardHeader className="pb-3">
-                <h2 className="text-balance font-semibold leading-none tracking-tight">直近7日間のアクティビティ</h2>
+                <h2 className="text-balance font-semibold leading-none tracking-tight">
+                  {i18n.t('analytics.week.title')}
+                </h2>
                 <CardDescription>
-                  直近7日（{rangeLabel}）の合計 {numberFormatter.format(activityTotal)} 回・平均 {activityAverageLabel}{' '}
-                  回/日
+                  {i18n.t('analytics.week.summary', {
+                    average: activityAverageLabel,
+                    rangeLabel,
+                    total: numberFormatter.format(activityTotal),
+                  })}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -239,27 +250,35 @@ export default async function AnalyticsPage() {
                   <ul className="sr-only">
                     {activityData.map((entry) => (
                       <li key={`${entry.key}-summary`}>
-                        {entry.label} のチェックイン数: {numberFormatter.format(entry.count)}
+                        {i18n.t('analytics.week.checkins', {
+                          checkins: numberFormatter.format(entry.count),
+                          day: entry.label,
+                        })}
                       </li>
                     ))}
                   </ul>
                 </div>
                 <div className="grid gap-4 border-border/60 border-t pt-4 sm:grid-cols-3">
                   <div className="space-y-1">
-                    <p className="text-muted-foreground text-xs">アクティブ日数</p>
+                    <p className="text-muted-foreground text-xs">{i18n.t('analytics.week.activeDays')}</p>
                     <p className="font-semibold text-foreground text-sm">
-                      {numberFormatter.format(activityActiveDays)}/7 日
+                      {i18n.t('analytics.week.daysValue', { days: numberFormatter.format(activityActiveDays) })}
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-muted-foreground text-xs">最多の日</p>
+                    <p className="text-muted-foreground text-xs">{i18n.t('analytics.week.peakDay')}</p>
                     <p className="font-semibold text-foreground text-sm">
-                      {activityPeak.label}・{numberFormatter.format(activityPeak.count)} 回
+                      {i18n.t('analytics.week.peakValue', {
+                        checkins: numberFormatter.format(activityPeak.count),
+                        day: activityPeak.label,
+                      })}
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-muted-foreground text-xs">平均</p>
-                    <p className="font-semibold text-foreground text-sm">{activityAverageLabel} 回/日</p>
+                    <p className="text-muted-foreground text-xs">{i18n.t('analytics.week.average')}</p>
+                    <p className="font-semibold text-foreground text-sm">
+                      {i18n.t('analytics.week.averageValue', { average: activityAverageLabel })}
+                    </p>
                   </div>
                 </div>
               </CardContent>
@@ -267,8 +286,10 @@ export default async function AnalyticsPage() {
 
             <Card className="border-border/60 bg-card/80 shadow-sm">
               <CardHeader className="pb-3">
-                <h2 className="text-balance font-semibold leading-none tracking-tight">期間別活動率</h2>
-                <CardDescription>現在の期間における進行状況</CardDescription>
+                <h2 className="text-balance font-semibold leading-none tracking-tight">
+                  {i18n.t('analytics.period.title')}
+                </h2>
+                <CardDescription>{i18n.t('analytics.period.description')}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {periodBreakdown.map((entry) => (
@@ -280,7 +301,10 @@ export default async function AnalyticsPage() {
                       </span>
                     </div>
                     <p className="text-muted-foreground text-xs">
-                      {numberFormatter.format(entry.active)}/{numberFormatter.format(entry.total)} 進行中
+                      {i18n.t('analytics.period.progress', {
+                        active: numberFormatter.format(entry.active),
+                        total: numberFormatter.format(entry.total),
+                      })}
                     </p>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-muted/60">
                       <div
@@ -333,7 +357,7 @@ function StatCard({
       </div>
       {typeof progress === 'number' && (
         <div className="mt-4">
-          <span className="sr-only">達成率 {progress}%</span>
+          <span className="sr-only">{i18n.t('analytics.period.achievement', { progress })}</span>
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted/60">
             <div
               className="h-full w-full rounded-full bg-primary transition-transform duration-300 ease-out motion-reduce:transition-none"
@@ -353,13 +377,11 @@ function EmptyState() {
         <Icon aria-hidden="true" className="h-6 w-6 text-muted-foreground" name="sparkles" />
       </div>
       <div className="space-y-2">
-        <h2 className="text-balance font-semibold text-foreground text-lg">まだ習慣がありません</h2>
-        <p className="text-muted-foreground text-sm">
-          最初の習慣を作成すると、達成状況やトレンドがここに表示されます。
-        </p>
+        <h2 className="text-balance font-semibold text-foreground text-lg">{i18n.t('analytics.empty.title')}</h2>
+        <p className="text-muted-foreground text-sm">{i18n.t('analytics.empty.description')}</p>
       </div>
       <Button asChild size="lg" variant="default">
-        <Link href="/habits/new">習慣を作成</Link>
+        <Link href="/habits/new">{i18n.t('analytics.empty.create')}</Link>
       </Button>
     </Card>
   )
