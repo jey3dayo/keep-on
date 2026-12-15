@@ -24,11 +24,11 @@ KeepOn アプリケーションでは、パフォーマンス最適化のため�
 
 #### 静的アセット
 
-| パス              | Cache-Control                         | 用途                         |
-| ----------------- | ------------------------------------- | ---------------------------- |
-| `/_next/static/*` | `public, max-age=31536000, immutable` | Next.js ビルド済みアセット   |
-| `/manifest.json`  | `public, max-age=86400`               | PWA マニフェスト（1日）      |
-| `/sw.js`          | `public, max-age=0, must-revalidate`  | Service Worker（常に再検証） |
+| パス                    | Cache-Control                         | 用途                         |
+| ----------------------- | ------------------------------------- | ---------------------------- |
+| `/_next/static/*`       | `public, max-age=31536000, immutable` | Next.js ビルド済みアセット   |
+| `/manifest.webmanifest` | `public, max-age=86400`               | PWA マニフェスト（1日）      |
+| `/sw.js`                | `public, max-age=0, must-revalidate`  | Service Worker（常に再検証） |
 
 #### 動的コンテンツ
 

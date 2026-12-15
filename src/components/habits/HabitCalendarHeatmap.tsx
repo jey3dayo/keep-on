@@ -593,44 +593,32 @@ function buildMonthGrid(
 
   const cells: DayCell[] = []
 
-  // prefix empty cells
-  for (let i = 0; i < prefixCount; i++) {
-    const d = addDays(start, -(prefixCount - i))
-    const dateKey = format(d, 'yyyy-MM-dd')
+  function appendCell(date: Date, isCurrentMonth: boolean) {
+    const dateKey = format(date, 'yyyy-MM-dd')
     cells.push({
       count: checkinCounts.get(dateKey) ?? 0,
-      date: d,
+      date,
       dateKey,
-      isCurrentMonth: false,
-      isFuture: d > today,
+      isCurrentMonth,
+      isFuture: date > today,
       isSkip: skipSet.has(dateKey),
     })
   }
 
+  // prefix empty cells
+  for (let i = 0; i < prefixCount; i++) {
+    const d = addDays(start, -(prefixCount - i))
+    appendCell(d, false)
+  }
+
   for (const day of days) {
-    const dateKey = format(day, 'yyyy-MM-dd')
-    cells.push({
-      count: checkinCounts.get(dateKey) ?? 0,
-      date: day,
-      dateKey,
-      isCurrentMonth: true,
-      isFuture: day > today,
-      isSkip: skipSet.has(dateKey),
-    })
+    appendCell(day, true)
   }
 
   // pad to multiple of 7
   while (cells.length % 7 !== 0) {
     const d = addDays(end, cells.length - prefixCount - days.length + 1)
-    const dateKey = format(d, 'yyyy-MM-dd')
-    cells.push({
-      count: checkinCounts.get(dateKey) ?? 0,
-      date: d,
-      dateKey,
-      isCurrentMonth: false,
-      isFuture: d > today,
-      isSkip: skipSet.has(dateKey),
-    })
+    appendCell(d, false)
   }
 
   // split into weeks

@@ -7,17 +7,17 @@ paths:
 
 ## 採用技術
 
-| カテゴリ       | 技術                           | バージョン/備考            |
-| -------------- | ------------------------------ | -------------------------- |
-| フロントエンド | Next.js 16                     | App Router, Turbopack      |
-| エッジデプロイ | OpenNext + Cloudflare Workers  | @opennextjs/cloudflare     |
-| 認証           | Cloudflare Access (Zero Trust) | JWT を Edge で JWKS 検証   |
-| ORM            | Drizzle ORM                    | d1 adapter                 |
-| DB             | Cloudflare D1                  | SQLite                     |
-| バリデーション | Valibot                        | 軽量 (~5KB)、Tree-shakable |
-| 環境変数       | dotenvx                        | 暗号化管理                 |
-| スタイリング   | Tailwind CSS                   | v4.x                       |
-| PWA            | manifest.json + Service Worker | iOS対応                    |
+| カテゴリ       | 技術                                     | バージョン/備考            |
+| -------------- | ---------------------------------------- | -------------------------- |
+| フロントエンド | Next.js 16                               | App Router, Turbopack      |
+| エッジデプロイ | OpenNext + Cloudflare Workers            | @opennextjs/cloudflare     |
+| 認証           | Cloudflare Access (Zero Trust)           | JWT を Edge で JWKS 検証   |
+| ORM            | Drizzle ORM                              | d1 adapter                 |
+| DB             | Cloudflare D1                            | SQLite                     |
+| バリデーション | Valibot                                  | 軽量 (~5KB)、Tree-shakable |
+| 環境変数       | dotenvx                                  | 暗号化管理                 |
+| スタイリング   | Tailwind CSS                             | v4.x                       |
+| PWA            | `/manifest.webmanifest` + Service Worker | iOS 対応                   |
 
 実行時の環境変数スキーマは `src/schemas/env.ts` で管理します。
 

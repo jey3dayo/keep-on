@@ -18,7 +18,8 @@ paths:
 
 ## 自動 E2E テスト
 
-- 現状、認証が必要なフローの自動 E2E は未整備
+- [ダッシュボード・習慣一覧](../../e2e/dashboard.spec.ts)と[分析・設定・ヘルプ](../../e2e/navigation.spec.ts)の表示・画面遷移を検証する。本番と D1 を共有する環境があるため、データを書き込む操作は含めない
+- `storageState` による認証セットアップは未整備。ローカルでは `DEV_ACCESS_EMAIL` などの開発用フォールバックを使う場合がある
 - 今後は Access の **service token** 方式（`CF-Access-Client-Id` / `CF-Access-Client-Secret` ヘッダー）で、Playwright から非対話的に認可させる方式を整備する予定
 - 認証不要なページ（`/health` など）のスモークテストは引き続き Playwright で実行可能
 

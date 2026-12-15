@@ -35,7 +35,7 @@ dotenvx は環境変数を暗号化してリポジトリに安全にコミット
 ### 適用スクリプト（開発系）
 
 - `pnpm dev`, `pnpm start`
-- `pnpm test`, `pnpm test:run` など全テスト系
+- Vitest を起動するテストスクリプト（`pnpm test`、`pnpm test:run` など）。Playwright の `pnpm test:e2e` と `pnpm test:e2e:ui` はスクリプト自体では dotenvx を呼ばない
 - `pnpm db:studio`
 - `pnpm env:run`
 
