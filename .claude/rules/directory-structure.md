@@ -31,7 +31,7 @@ src/
 ├── db/
 │   └── schema.ts     # Drizzle ORM スキーマ定義
 ├── lib/
-│   ├── db.ts         # Drizzle DB インスタンス（Hyperdrive対応）
+│   ├── db.ts         # Cloudflare D1 への接続（Drizzle ORM）
 │   ├── queries/      # Drizzle操作（生の返り値のみ）
 │   ├── errors/       # エラー型定義
 │   ├── utils/        # ユーティリティ関数

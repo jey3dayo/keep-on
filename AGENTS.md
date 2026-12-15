@@ -2,9 +2,9 @@
 
 習慣トラッキング PWA。Next.js 16 + Cloudflare Workers (D1) + Drizzle ORM + Cloudflare Access。
 
-プロダクト機能・セットアップ・コマンド一覧は `README.md`、層構造やドメインごとの詳細規約は `.claude/rules/*.md`（`code-style` / `directory-structure` / `tech-stack` / `security` / `dotenvx` / `testing` / `debugging` / `troubleshooting` / `cloudflare-deployment` など）にある。必要になった時点で該当ファイルを読む。
+プロダクト機能と[コマンド一覧](README.md#コマンド)は README、層構造やドメインごとの詳細規約は `.claude/rules/*.md`（`code-style` / `directory-structure` / `tech-stack` / `security` / `dotenvx` / `testing` / `debugging` / `troubleshooting` / `cloudflare-deployment` など）にある。必要になった時点で該当ファイルを読む。
 
-未解決事項は `todo.txt`（完了後 `done.txt` へ archive）、監査由来の実装計画は `plans/README.md`。
+未解決事項は `todo.txt`（完了後 `done.txt` へ archive）、監査由来の実装計画は[計画一覧](plans/README.md)。
 
 ## 踏むと痛い落とし穴
 
@@ -22,11 +22,11 @@
 
 ## 検証ゲート
 
-作業中は touched file の format と関連テストのみ。push 前は pre-push フックが `lint:types` → `test:types` → `test:e2e:types` → `lint:biome` → `test:ci` → `test:storybook:ci` → `build:ci` を自動実行する。手動で回すなら `mise run check`（format + lint）/ `mise run ci`（CI 相当）。
+作業中は touched file の format と関連テストのみ。push 前は [pre-push フック](lefthook.yml)が変更ファイルに応じて `lint:types` → `test:types` → `test:e2e:types` → `lint:biome` → `test:ci` → `test:storybook:ci` → `build:ci` の該当ジョブを実行する（`build:ci` は常に実行）。手動で回すなら `mise run check`（format + lint）/ `mise run ci`（CI 相当）。
 
 ## 開発開始
 
-`README.md` の「セットアップ」に従う（依存 → 環境変数 → スキーマ同期 → `pnpm env:run -- pnpm dev`）。コマンド一覧も README が正本。
+[README のセットアップ](README.md#セットアップ)に従う（依存 → 環境変数 → スキーマ同期 → `pnpm env:run -- pnpm dev`）。
 
 <!-- BEGIN:nextjs-agent-rules -->
 

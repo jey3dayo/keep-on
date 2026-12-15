@@ -43,7 +43,7 @@ KeepOn は、習慣形成をサポートするモダンな Web アプリケー�
 - E2E テスト: Playwright
 - コンポーネント開発: Storybook
 - エラー監視: Sentry (Cloudflare Workers)
-- PWA: manifest.json + PWA アイコン一式
+- PWA: [`/manifest.webmanifest`](src/app/manifest.ts) + PWA アイコン一式
 
 ## アーキテクチャ
 
@@ -129,7 +129,7 @@ pnpm test:e2e          # E2E テスト実行
 pnpm test:e2e:ui       # UI モードで E2E テスト実行
 ```
 
-認証が必要なフローの自動 E2E は未整備。ローカルでは `DEV_ACCESS_EMAIL` 等の開発用フォールバックで認証状態を模擬する場合がある。Access service token 方式は今後整備予定（`.claude/rules/testing.md` 参照）。
+認証が必要なページでは、表示と画面遷移のみを検証します。認証方法と対象範囲は[認証テストガイド](.claude/rules/testing.md#自動-e2e-テスト)を参照してください。
 
 ### Storybook テスト
 
@@ -140,18 +140,12 @@ pnpm test:storybook:browser # ブラウザでのスモークテスト
 
 ## コマンド
 
+Vitest・Playwright・Storybook のテストコマンドは[テスト](#テスト)を参照してください。
+
 ```bash
 # 開発
 pnpm dev              # 開発サーバー起動（Turbopack）
 pnpm storybook        # Storybook 起動
-
-# テスト
-pnpm test             # テスト実行（watch モード）
-pnpm test:ui          # UI モードでテスト実行
-pnpm test:run         # テスト実行（1回のみ）
-pnpm test:coverage    # カバレッジ付きテスト実行
-pnpm test:e2e         # E2E テスト実行
-pnpm test:e2e:ui      # UI モードで E2E テスト実行
 
 # コード品質
 pnpm format           # Biome で整形
@@ -192,14 +186,14 @@ keep-on/
 ├── public/           # 静的アセット・PWA アイコン
 ├── src/
 │   ├── app/          # Next.js App Router
-│   │   ├── (dashboard)/ # 認証済みルート（dashboard, habits, analytics, settings）
+│   │   ├── (dashboard)/ # 認証済みルート（dashboard, habits, analytics, settings, help）
 │   │   └── actions/  # Server Actions
 │   ├── components/   # 共有コンポーネント（shadcn/ui ラッパー含む）
 │   ├── constants/    # 定数定義
 │   ├── contexts/     # React Context（SyncContext など）
-│   ├── db/           # Drizzle スキーマ/接続
+│   ├── db/           # Drizzle スキーマ
 │   ├── hooks/        # カスタム React フック
-│   ├── lib/          # ユーティリティ（cache, sentry など）
+│   ├── lib/          # DB 接続、キャッシュ、Sentry など
 │   ├── schemas/      # Valibot スキーマ定義
 │   ├── transforms/   # データ変換ロジック
 │   ├── types/        # TypeScript 型定義
@@ -237,7 +231,7 @@ GitHub Secrets に以下を設定後、`main` ブランチへのプッシュで�
 - `CLOUDFLARE_ACCOUNT_ID`
 - `DOTENV_PRIVATE_KEY`
 
-詳細は `.claude/rules/cloudflare-deployment.md` を参照。
+詳細は [Cloudflare Workers デプロイガイド](.claude/rules/cloudflare-deployment.md)を参照してください。
 
 ---
 
@@ -249,7 +243,7 @@ GitHub Secrets に以下を設定後、`main` ブランチへのプッシュで�
 
 ## トラブルシューティング
 
-トラブルシューティングは `.claude/rules/troubleshooting.md` に移動しました。
+[トラブルシューティングガイド](.claude/rules/troubleshooting.md)を参照してください。
 
 ## 開発の進捗
 
