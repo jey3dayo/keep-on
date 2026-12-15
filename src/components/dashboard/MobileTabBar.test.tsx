@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import type { JSX, ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { NAV_ITEMS } from '@/constants/navigation'
+import i18n from '@/lib/i18n'
 import { MobileTabBar } from './MobileTabBar'
 
 const { usePathnameMock } = vi.hoisted(() => ({
@@ -29,10 +30,6 @@ vi.mock('next/link', () => ({
   ),
 }))
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}))
-
 describe('MobileTabBar', () => {
   it('/settingsでも4枠を表示し、設定を右端に置く', () => {
     usePathnameMock.mockReturnValue('/settings')
@@ -44,12 +41,12 @@ describe('MobileTabBar', () => {
     expect(screen.getAllByRole('link')).toHaveLength(4)
 
     for (const item of items) {
-      expect(screen.getByRole('link', { name: item.titleKey })).toHaveAttribute('href', item.url)
+      expect(screen.getByRole('link', { name: i18n.t(item.titleKey) })).toHaveAttribute('href', item.url)
     }
 
-    expect(screen.getByRole('link', { name: 'navigation.settings' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'navigation.dashboard' })).not.toHaveAttribute('aria-current')
-    expect(screen.queryByRole('link', { name: 'navigation.help' })).not.toBeInTheDocument()
-    expect(nav.lastElementChild).toBe(screen.getByRole('link', { name: 'navigation.settings' }))
+    expect(screen.getByRole('link', { name: i18n.t('navigation.settings') })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: i18n.t('navigation.dashboard') })).not.toHaveAttribute('aria-current')
+    expect(screen.queryByRole('link', { name: i18n.t('navigation.help') })).not.toBeInTheDocument()
+    expect(nav.lastElementChild).toBe(screen.getByRole('link', { name: i18n.t('navigation.settings') }))
   })
 })

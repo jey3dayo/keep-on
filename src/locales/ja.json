@@ -260,6 +260,13 @@
       "hour": "{{hour}}時（{{clockHour}}:00）"
     }
   },
+  "shell": {
+    "navigation": "メインナビゲーション",
+    "syncing": "同期中",
+    "synced": "最新",
+    "mode": "{{label}}モード中",
+    "color": "{{name}} テーマ"
+  },
   "navigation": {
     "dashboard": "今日",
     "habits": "習慣",

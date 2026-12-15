@@ -39,7 +39,7 @@ export function SiteHeader() {
           <SyncIndicator />
           <ThemeToggle buttonClassName="min-h-11 min-w-11 max-md:hidden" buttonVariant="ghost" />
           <button
-            aria-label="サインアウト"
+            aria-label={t('settings.account.signOut')}
             className="icon-button flex min-h-11 min-w-11 items-center justify-center text-foreground/80 hover:text-foreground max-md:hidden"
             onClick={signOut}
             type="button"

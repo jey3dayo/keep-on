@@ -2,12 +2,14 @@
 
 import { CloudUpload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SYNC_INDICATOR_DELAY_MS, SYNC_INDICATOR_MIN_DISPLAY_MS } from '@/constants/sync'
 import { useSyncContext } from '@/contexts/SyncContext'
 
 const FADE_MS = 150
 
 export function SyncIndicator() {
+  const { t } = useTranslation()
   const { isSyncing } = useSyncContext()
   const [showSyncIcon, setShowSyncIcon] = useState(false)
   const [shouldRender, setShouldRender] = useState(false)
@@ -96,7 +98,7 @@ export function SyncIndicator() {
   return (
     <div
       aria-atomic="true"
-      aria-label={showSyncIcon ? '同期中' : '最新'}
+      aria-label={showSyncIcon ? t('shell.syncing') : t('shell.synced')}
       aria-live="polite"
       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground/80"
       role="status"

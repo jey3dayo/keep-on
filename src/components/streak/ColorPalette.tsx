@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/basics/Button'
 import type { ColorThemeName } from '@/constants/theme'
 import { cn } from '@/lib/utils'
@@ -23,6 +24,7 @@ const colors: { name: ColorThemeName; bg: string }[] = [
 ]
 
 export function ColorPalette({ currentTheme, onThemeChange }: ColorPaletteProps) {
+  const { t } = useTranslation()
   const handleThemeChange = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
       const theme = event.currentTarget.dataset.theme
@@ -38,7 +40,7 @@ export function ColorPalette({ currentTheme, onThemeChange }: ColorPaletteProps)
     <div className="flex items-center justify-center gap-3">
       {colors.map(({ name, bg }) => (
         <Button
-          aria-label={`${name} テーマ`}
+          aria-label={t('shell.color', { name })}
           aria-pressed={currentTheme === name}
           // .color-swatch は globals.css の @layer base 外で w-8 h-8 を強制するため、
           // 見た目の寸法はそのまま、::after のエキスパンダで当たり判定だけ 44px に広げる

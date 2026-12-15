@@ -3,6 +3,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/basics/Button'
 import {
   DropdownMenu,
@@ -20,6 +21,7 @@ interface ThemeToggleProps {
 }
 
 export function ThemeToggle({ buttonVariant = 'secondary', buttonClassName }: ThemeToggleProps) {
+  const { t } = useTranslation()
   const { resolvedTheme, setTheme, theme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
@@ -38,14 +40,14 @@ export function ThemeToggle({ buttonVariant = 'secondary', buttonClassName }: Th
 
   const isDark = resolvedTheme === 'dark'
   const currentMode = theme ?? DEFAULT_THEME_MODE
-  let currentLabel = 'ライト'
+  let currentLabel = t('settings.theme.mode.light')
   let CurrentIcon = Sun
 
   if (currentMode === 'system') {
-    currentLabel = 'システム'
+    currentLabel = t('settings.theme.mode.system')
     CurrentIcon = Monitor
   } else if (isDark) {
-    currentLabel = 'ダーク'
+    currentLabel = t('settings.theme.mode.dark')
     CurrentIcon = Moon
   }
 
@@ -54,7 +56,7 @@ export function ThemeToggle({ buttonVariant = 'secondary', buttonClassName }: Th
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            aria-label={`${currentLabel}モード中`}
+            aria-label={t('shell.mode', { label: currentLabel })}
             className={cn('icon-button bg-transparent p-0', buttonClassName)}
             size="icon"
             variant={buttonVariant}
@@ -66,15 +68,15 @@ export function ThemeToggle({ buttonVariant = 'secondary', buttonClassName }: Th
           <DropdownMenuRadioGroup onValueChange={setTheme} value={currentMode}>
             <DropdownMenuRadioItem value="light">
               <Sun className="h-4 w-4" />
-              ライト
+              {t('settings.theme.mode.light')}
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="dark">
               <Moon className="h-4 w-4" />
-              ダーク
+              {t('settings.theme.mode.dark')}
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="system">
               <Monitor className="h-4 w-4" />
-              システム
+              {t('settings.theme.mode.system')}
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
