@@ -3,16 +3,16 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { FaqCard } from '@/components/help/FaqCard'
 import { PageShell } from '@/components/PageShell'
+import i18n from '@/lib/i18n-server'
 
 export const metadata: Metadata = {
-  description:
-    'KeepOnの使い方ガイド、よくある質問、トラブルシューティング。アプリの活用方法を知りたい場合や、困ったときにご確認ください。',
+  description: i18n.t('help.metaDescription'),
   openGraph: {
-    description: '使い方ガイドとよくある質問',
-    title: 'ヘルプ - KeepOn',
+    description: i18n.t('help.shareDescription'),
+    title: i18n.t('help.metaTitle'),
     type: 'website',
   },
-  title: 'ヘルプ - KeepOn',
+  title: i18n.t('help.metaTitle'),
 }
 
 export default function HelpPage() {
@@ -20,71 +20,105 @@ export default function HelpPage() {
     <PageShell gap="gap-10">
       <header className="rounded-xl border border-border bg-card p-6">
         <div className="space-y-3">
-          <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">ヘルプセンター</p>
-          <p className="max-w-2xl text-muted-foreground leading-relaxed">
-            KeepOnの使い方とよくある質問をまとめています。困ったときはまずこちらをご確認ください。
+          <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">
+            {i18n.t('help.title')}
           </p>
+          <p className="max-w-2xl text-muted-foreground leading-relaxed">{i18n.t('help.intro')}</p>
         </div>
         <div className="mt-6 flex flex-wrap gap-2 text-muted-foreground text-xs">
-          <span className="rounded-full border border-border bg-background px-3 py-1">チェックイン</span>
-          <span className="rounded-full border border-border bg-background px-3 py-1">習慣管理</span>
-          <span className="rounded-full border border-border bg-background px-3 py-1">設定</span>
-          <span className="rounded-full border border-border bg-background px-3 py-1">トラブル対処</span>
+          <span className="rounded-full border border-border bg-background px-3 py-1">
+            {i18n.t('help.topics.checkin')}
+          </span>
+          <span className="rounded-full border border-border bg-background px-3 py-1">
+            {i18n.t('help.topics.habits')}
+          </span>
+          <span className="rounded-full border border-border bg-background px-3 py-1">
+            {i18n.t('navigation.settings')}
+          </span>
+          <span className="rounded-full border border-border bg-background px-3 py-1">
+            {i18n.t('help.topics.troubleshooting')}
+          </span>
         </div>
       </header>
 
       <section aria-labelledby="quick-links" className="space-y-4">
         <div className="space-y-1">
-          <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">クイックアクセス</p>
+          <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">
+            {i18n.t('help.links.caption')}
+          </p>
           <h2 className="font-semibold text-2xl text-foreground" id="quick-links">
-            よく使うページ
+            {i18n.t('help.links.title')}
           </h2>
-          <p className="text-muted-foreground text-sm">まずはよく使う画面を開いて状況を確認できます。</p>
+          <p className="text-muted-foreground text-sm">{i18n.t('help.links.description')}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
-          <QuickLinkCard description="今日の進捗とチェックイン操作はこちら" href="/dashboard" title="ダッシュボード" />
-          <QuickLinkCard description="習慣の作成・編集・アーカイブ" href="/habits" title="習慣管理" />
-          <QuickLinkCard description="表示・週の開始日などの設定" href="/settings" title="設定" />
+          <QuickLinkCard
+            description={i18n.t('help.links.dashboard.description')}
+            href="/dashboard"
+            title={i18n.t('help.links.dashboard.title')}
+          />
+          <QuickLinkCard
+            description={i18n.t('help.links.habits.description')}
+            href="/habits"
+            title={i18n.t('help.topics.habits')}
+          />
+          <QuickLinkCard
+            description={i18n.t('help.links.settings.description')}
+            href="/settings"
+            title={i18n.t('navigation.settings')}
+          />
         </div>
       </section>
 
       <section aria-labelledby="how-to" className="grid gap-6 lg:grid-cols-[2fr,1fr]">
         <div className="space-y-4">
           <div className="space-y-1">
-            <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">はじめての方へ</p>
+            <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">
+              {i18n.t('help.guide.caption')}
+            </p>
             <h2 className="font-semibold text-2xl text-foreground" id="how-to">
-              使い方
+              {i18n.t('help.guide.title')}
             </h2>
-            <p className="text-muted-foreground text-sm">基本は3ステップ。継続の流れを押さえましょう。</p>
+            <p className="text-muted-foreground text-sm">{i18n.t('help.guide.description')}</p>
           </div>
           <ol className="grid gap-4 md:grid-cols-3">
-            <StepCard description="名前・頻度・期間を設定して習慣を追加します。" step="1" title="習慣を作成する" />
             <StepCard
-              description="ダッシュボードで習慣をタップしてチェックインします。"
-              step="2"
-              title="チェックインする"
+              description={i18n.t('help.guide.create.description')}
+              step="1"
+              title={i18n.t('help.guide.create.title')}
             />
-            <StepCard description="習慣の編集・アーカイブは習慣一覧から行えます。" step="3" title="見直し・整理する" />
+            <StepCard
+              description={i18n.t('help.guide.checkin.description')}
+              step="2"
+              title={i18n.t('help.guide.checkin.title')}
+            />
+            <StepCard
+              description={i18n.t('help.guide.review.description')}
+              step="3"
+              title={i18n.t('help.guide.review.title')}
+            />
           </ol>
         </div>
         <aside className="space-y-4">
           <div className="space-y-1">
-            <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">トラブル時の確認</p>
-            <h2 className="font-semibold text-2xl text-foreground">まず試すこと</h2>
+            <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">
+              {i18n.t('help.troubleshooting.caption')}
+            </p>
+            <h2 className="font-semibold text-2xl text-foreground">{i18n.t('help.troubleshooting.title')}</h2>
           </div>
           <div className="rounded-lg border border-border bg-card p-4">
             <ul className="space-y-3 text-muted-foreground text-sm">
               <li className="flex gap-2">
                 <span className="mt-2 h-1.5 w-1.5 rounded-full bg-foreground/60" />
-                <span>通信状態を確認して、画面を再読み込みします。</span>
+                <span>{i18n.t('help.troubleshooting.reload')}</span>
               </li>
               <li className="flex gap-2">
                 <span className="mt-2 h-1.5 w-1.5 rounded-full bg-foreground/60" />
-                <span>ログアウト→再ログインでセッションを更新します。</span>
+                <span>{i18n.t('help.troubleshooting.signIn')}</span>
               </li>
               <li className="flex gap-2">
                 <span className="mt-2 h-1.5 w-1.5 rounded-full bg-foreground/60" />
-                <span>別の端末でも同じ状態になるか確認します。</span>
+                <span>{i18n.t('help.troubleshooting.otherDevice')}</span>
               </li>
             </ul>
           </div>
@@ -95,53 +129,40 @@ export default function HelpPage() {
         <div className="space-y-1">
           <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">FAQ</p>
           <h2 className="font-semibold text-2xl text-foreground" id="faq">
-            よくある質問
+            {i18n.t('help.faq.title')}
           </h2>
-          <p className="text-muted-foreground text-sm">クリックして回答を開けます。</p>
+          <p className="text-muted-foreground text-sm">{i18n.t('help.faq.description')}</p>
         </div>
         <div className="grid gap-4">
-          <FaqCard
-            answer="ダッシュボード右上のユーザーアイコンからログアウト後、再度サインインしてください。"
-            question="ログインできません"
-          />
-          <FaqCard
-            answer="チェックイン後に反映されない場合は、画面を再読み込みしてください。通信環境が不安定な場合は反映に時間がかかることがあります。"
-            question="チェックインが反映されません"
-          />
-          <FaqCard
-            answer="設定画面で「週の開始日」を変更できます。変更後は週次習慣の集計が切り替わります。"
-            question="週の開始日を変更したい"
-          />
-          <FaqCard
-            answer="習慣一覧からアーカイブできます。不要になった習慣はアーカイブ後に削除できます。"
-            question="習慣を削除したい"
-          />
-          <FaqCard
-            answer="オフライン時は閲覧のみになります。再接続後にチェックイン操作を行ってください。"
-            question="オフラインでも使えますか？"
-          />
+          <FaqCard answer={i18n.t('help.faq.login.answer')} question={i18n.t('help.faq.login.question')} />
+          <FaqCard answer={i18n.t('help.faq.checkin.answer')} question={i18n.t('help.faq.checkin.question')} />
+          <FaqCard answer={i18n.t('help.faq.weekStart.answer')} question={i18n.t('help.faq.weekStart.question')} />
+          <FaqCard answer={i18n.t('help.faq.delete.answer')} question={i18n.t('help.faq.delete.question')} />
+          <FaqCard answer={i18n.t('help.faq.offline.answer')} question={i18n.t('help.faq.offline.question')} />
         </div>
       </section>
 
       <section aria-labelledby="support" className="space-y-4">
         <div className="space-y-1">
-          <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">サポート</p>
+          <p className="font-semibold text-muted-foreground text-xs uppercase tracking-[0.2em]">
+            {i18n.t('help.support.caption')}
+          </p>
           <h2 className="font-semibold text-2xl text-foreground" id="support">
-            お問い合わせ / フィードバック
+            {i18n.t('help.support.title')}
           </h2>
-          <p className="text-muted-foreground text-sm">解決しない場合は、詳細を添えてご連絡ください。</p>
+          <p className="text-muted-foreground text-sm">{i18n.t('help.support.description')}</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-4 text-muted-foreground text-sm">
           <div className="space-y-2">
-            <p>不具合報告や要望は GitHub Issue にて受け付けています。</p>
+            <p>{i18n.t('help.support.issues')}</p>
             <ul className="space-y-2">
               <li className="flex gap-2">
                 <span className="mt-2 h-1.5 w-1.5 rounded-full bg-foreground/60" />
-                <span>発生日時・再現手順・スクリーンショットを記載</span>
+                <span>{i18n.t('help.support.steps')}</span>
               </li>
               <li className="flex gap-2">
                 <span className="mt-2 h-1.5 w-1.5 rounded-full bg-foreground/60" />
-                <span>端末やブラウザの情報を併記</span>
+                <span>{i18n.t('help.support.device')}</span>
               </li>
             </ul>
           </div>
@@ -152,7 +173,7 @@ export default function HelpPage() {
               rel="noopener noreferrer"
               target="_blank"
             >
-              GitHub Issue を開く
+              {i18n.t('help.support.openIssue')}
               <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </a>
           </p>
@@ -173,7 +194,7 @@ function QuickLinkCard({ title, description, href }: { title: string; descriptio
         <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
       </div>
       <span className="inline-flex items-center gap-1 text-foreground/80 text-sm transition group-hover:text-foreground">
-        開く
+        {i18n.t('help.links.open')}
         <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
       </span>
     </Link>
