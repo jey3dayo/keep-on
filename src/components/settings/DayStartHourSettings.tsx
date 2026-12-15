@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { updateDayStartHourAction } from '@/app/actions/settings/updateDayStartHour'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -8,14 +9,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { DAY_START_HOURS, type DayStartHour, isDayStartHour } from '@/constants/habit'
 import { cn } from '@/lib/utils'
 import { appToast } from '@/lib/utils/toast'
-
-const DAY_START_HOUR_OPTIONS: Array<{ value: DayStartHour; label: string; description: string }> = DAY_START_HOURS.map(
-  (hour) => ({
-    description: hour === 24 ? '暦どおりに切り替えます。' : `${hour - 24}:00 になるまでは前日として記録します。`,
-    label: `${hour}時（${hour - 24}:00）`,
-    value: hour,
-  })
-)
 
 interface DayStartHourSettingsProps {
   className?: string
@@ -28,35 +21,48 @@ interface DayStartHourSettingsProps {
 }
 
 export function DayStartHourSettings({ className, initialDayStartHour }: DayStartHourSettingsProps) {
+  const { t } = useTranslation()
+  const dayStartHourOptions: Array<{ value: DayStartHour; label: string; description: string }> = DAY_START_HOURS.map(
+    (hour) => ({
+      description:
+        hour === 24 ? t('settings.dayStart.midnight') : t('settings.dayStart.beforeStart', { hour: hour - 24 }),
+      label: t('settings.dayStart.hour', { clockHour: hour - 24, hour }),
+      value: hour,
+    })
+  )
+
   const [dayStartHour, setDayStartHour] = useState<DayStartHour>(initialDayStartHour)
   const [isUpdating, setIsUpdating] = useState(false)
 
-  const handleDayStartHourChange = useCallback(async (value: string) => {
-    const parsed = Number(value)
-    if (!isDayStartHour(parsed)) {
-      return
-    }
-    setIsUpdating(true)
-    try {
-      const result = await updateDayStartHourAction(parsed)
-      if (result.ok) {
-        setDayStartHour(parsed)
-        appToast.success('日付が切り替わる時刻を更新しました')
-      } else {
-        appToast.error('更新に失敗しました', result.error)
+  const handleDayStartHourChange = useCallback(
+    async (value: string) => {
+      const parsed = Number(value)
+      if (!isDayStartHour(parsed)) {
+        return
       }
-    } catch (error) {
-      appToast.error('更新に失敗しました', error)
-    } finally {
-      setIsUpdating(false)
-    }
-  }, [])
+      setIsUpdating(true)
+      try {
+        const result = await updateDayStartHourAction(parsed)
+        if (result.ok) {
+          setDayStartHour(parsed)
+          appToast.success(t('settings.dayStart.updated'))
+        } else {
+          appToast.error(t('settings.updateError'), result.error)
+        }
+      } catch (error) {
+        appToast.error(t('settings.updateError'), error)
+      } finally {
+        setIsUpdating(false)
+      }
+    },
+    [t]
+  )
 
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>日付が切り替わる時刻</CardTitle>
-        <CardDescription>チェックインの記録先や「今日」の表示を判定する基準時刻を変更します。</CardDescription>
+        <CardTitle>{t('settings.dayStart.title')}</CardTitle>
+        <CardDescription>{t('settings.dayStart.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <RadioGroup
@@ -65,7 +71,7 @@ export function DayStartHourSettings({ className, initialDayStartHour }: DayStar
           onValueChange={handleDayStartHourChange}
           value={String(dayStartHour)}
         >
-          {DAY_START_HOUR_OPTIONS.map((option) => {
+          {dayStartHourOptions.map((option) => {
             const isSelected = dayStartHour === option.value
             const id = `day-start-hour-${option.value}`
             return (
@@ -90,7 +96,7 @@ export function DayStartHourSettings({ className, initialDayStartHour }: DayStar
             )
           })}
         </RadioGroup>
-        <p className="text-muted-foreground text-xs">変更内容はすぐに保存されます。</p>
+        <p className="text-muted-foreground text-xs">{t('settings.autoSave')}</p>
       </CardContent>
     </Card>
   )

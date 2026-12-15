@@ -78,6 +78,61 @@
       "forbidden": "この操作を実行する権限がありません"
     }
   },
+  "settings": {
+    "metaDescription": "アプリの表示設定、テーマカスタマイズ、週の開始日の設定など、KeepOnを快適に使うための各種設定を管理できます。",
+    "shareDescription": "アプリの表示と動作をカスタマイズ",
+    "metaTitle": "設定 - KeepOn",
+    "intro": "アプリの表示をカスタマイズできます。",
+    "account": {
+      "title": "その他",
+      "description": "ヘルプの確認や、現在のアカウントからサインアウトできます。",
+      "signOut": "サインアウト"
+    },
+    "theme": {
+      "title": "テーマ設定",
+      "description": "ダークモードとアクセントカラーを変更します。変更内容は自動で保存されます。",
+      "modeLabel": "表示モード",
+      "mode": {
+        "light": "ライト",
+        "dark": "ダーク",
+        "system": "システム"
+      },
+      "modeHint": "システムはOSの設定に合わせます。",
+      "colorLabel": "アクセントカラー",
+      "colorHint": "チェックインやカードの強調色に反映されます。",
+      "current": "現在: {{label}}",
+      "color": {
+        "blue": "ブルー",
+        "cyan": "シアン",
+        "lime": "ライム",
+        "orange": "オレンジ",
+        "pink": "ピンク",
+        "purple": "パープル",
+        "red": "レッド",
+        "teal": "ティール",
+        "yellow": "イエロー"
+      }
+    },
+    "weekStart": {
+      "updated": "週の開始日を更新しました",
+      "title": "週の開始日",
+      "description": "カレンダー表示と週次集計の基準を変更します。",
+      "mondayDescription": "週次集計を月曜起点で計算します。",
+      "sundayDescription": "カレンダー表示に合わせた週の区切りです。",
+      "monday": "月曜日",
+      "sunday": "日曜日"
+    },
+    "updateError": "更新に失敗しました",
+    "autoSave": "変更内容はすぐに保存されます。",
+    "dayStart": {
+      "updated": "日付が切り替わる時刻を更新しました",
+      "title": "日付が切り替わる時刻",
+      "description": "チェックインの記録先や「今日」の表示を判定する基準時刻を変更します。",
+      "midnight": "暦どおりに切り替えます。",
+      "beforeStart": "{{hour}}:00 になるまでは前日として記録します。",
+      "hour": "{{hour}}時（{{clockHour}}:00）"
+    }
+  },
   "navigation": {
     "dashboard": "今日",
     "habits": "習慣",

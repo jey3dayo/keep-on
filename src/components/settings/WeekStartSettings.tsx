@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { updateWeekStartAction } from '@/app/actions/settings/updateWeekStart'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -11,12 +12,13 @@ import { useWeekStart } from '@/hooks/use-week-start'
 import { cn } from '@/lib/utils'
 import { appToast } from '@/lib/utils/toast'
 
-const WEEK_START_OPTIONS: Array<{ value: WeekStart; label: string; description: string }> = [
-  { description: '週次集計を月曜起点で計算します。', label: '月曜日', value: 'monday' },
-  { description: 'カレンダー表示に合わせた週の区切りです。', label: '日曜日', value: 'sunday' },
-]
-
 export function WeekStartSettings({ className }: { className?: string }) {
+  const { t } = useTranslation()
+  const weekStartOptions: Array<{ value: WeekStart; label: string; description: string }> = [
+    { description: t('settings.weekStart.mondayDescription'), label: t('settings.weekStart.monday'), value: 'monday' },
+    { description: t('settings.weekStart.sundayDescription'), label: t('settings.weekStart.sunday'), value: 'sunday' },
+  ]
+
   const { weekStart, setWeekStart, ready } = useWeekStart()
   const [isUpdating, setIsUpdating] = useState(false)
 
@@ -29,25 +31,25 @@ export function WeekStartSettings({ className }: { className?: string }) {
           const result = await updateWeekStartAction(weekStartValue)
           if (result.ok) {
             setWeekStart(weekStartValue)
-            appToast.success('週の開始日を更新しました')
+            appToast.success(t('settings.weekStart.updated'))
           } else {
-            appToast.error('更新に失敗しました', result.error)
+            appToast.error(t('settings.updateError'), result.error)
           }
         } catch (error) {
-          appToast.error('更新に失敗しました', error)
+          appToast.error(t('settings.updateError'), error)
         } finally {
           setIsUpdating(false)
         }
       }
     },
-    [setWeekStart]
+    [setWeekStart, t]
   )
 
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>週の開始日</CardTitle>
-        <CardDescription>カレンダー表示と週次集計の基準を変更します。</CardDescription>
+        <CardTitle>{t('settings.weekStart.title')}</CardTitle>
+        <CardDescription>{t('settings.weekStart.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {ready ? (
@@ -57,7 +59,7 @@ export function WeekStartSettings({ className }: { className?: string }) {
             onValueChange={handleWeekStartChange}
             value={weekStart}
           >
-            {WEEK_START_OPTIONS.map((option) => {
+            {weekStartOptions.map((option) => {
               const isSelected = weekStart === option.value
               return (
                 <Label
@@ -87,7 +89,7 @@ export function WeekStartSettings({ className }: { className?: string }) {
             <Skeleton className="h-16 w-full rounded-lg motion-reduce:animate-none" />
           </div>
         )}
-        <p className="text-muted-foreground text-xs">変更内容はすぐに保存されます。</p>
+        <p className="text-muted-foreground text-xs">{t('settings.autoSave')}</p>
       </CardContent>
     </Card>
   )
