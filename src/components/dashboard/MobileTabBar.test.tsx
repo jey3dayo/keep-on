@@ -5,7 +5,8 @@ import { NAV_ITEMS } from '@/constants/navigation'
 import i18n from '@/lib/i18n'
 import { MobileTabBar } from './MobileTabBar'
 
-const { usePathnameMock } = vi.hoisted(() => ({
+const { useLinkStatusMock, usePathnameMock } = vi.hoisted(() => ({
+  useLinkStatusMock: vi.fn(() => ({ pending: false })),
   usePathnameMock: vi.fn(() => '/settings/profile'),
 }))
 
@@ -28,6 +29,7 @@ vi.mock('next/link', () => ({
       {children}
     </a>
   ),
+  useLinkStatus: useLinkStatusMock,
 }))
 
 describe('MobileTabBar', () => {
@@ -48,5 +50,26 @@ describe('MobileTabBar', () => {
     expect(screen.getByRole('link', { name: i18n.t('navigation.dashboard') })).not.toHaveAttribute('aria-current')
     expect(screen.queryByRole('link', { name: i18n.t('navigation.help') })).not.toBeInTheDocument()
     expect(nav.lastElementChild).toBe(screen.getByRole('link', { name: i18n.t('navigation.settings') }))
+  })
+
+  it('分析リンクは名前とリンク先を保ったまま遷移中だけ待機表示に切り替わる', () => {
+    usePathnameMock.mockReturnValue('/dashboard')
+    const { rerender } = render(<MobileTabBar />)
+    const name = i18n.t('navigation.analytics')
+    const link = screen.getByRole('link', { name })
+    const indicator = link.querySelector('.lucide-loader-circle')
+
+    expect(indicator).toHaveClass('opacity-0')
+
+    useLinkStatusMock.mockReturnValue({ pending: true })
+    rerender(<MobileTabBar />)
+    useLinkStatusMock.mockReturnValue({ pending: false })
+
+    expect(indicator).toHaveClass('opacity-100')
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/analytics')
+
+    rerender(<MobileTabBar />)
+
+    expect(indicator).toHaveClass('opacity-0')
   })
 })
