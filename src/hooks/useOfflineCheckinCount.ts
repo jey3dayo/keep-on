@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { OFFLINE_CHECKINS_CHANGED, SW_MSG_SYNC_COMPLETE } from '@/constants/pwa'
+import { OFFLINE_CHECKINS_CHANGED, SW_MSG_QUEUE_CHANGES_SUPPORTED, SW_MSG_SYNC_COMPLETE } from '@/constants/pwa'
 import { useIdentity } from '@/contexts/IdentityContext'
 import { openOfflineCheckinChangesChannel } from '@/lib/pwa/offline-checkin-changes'
 import { getAllQueuedCheckins } from '@/lib/pwa/offline-queue'
@@ -86,7 +86,12 @@ export function useOfflineCheckinCount(): PendingCount | null {
         return
       }
 
-      if (data.type === OFFLINE_CHECKINS_CHANGED) {
+      const fromController = event.source !== null && event.source === worker?.controller
+      if (data.type === SW_MSG_QUEUE_CHANGES_SUPPORTED && fromController && !receivesQueueChanges) {
+        receivesQueueChanges = true
+        invalidate()
+      }
+      if (data.type === OFFLINE_CHECKINS_CHANGED && fromController) {
         receivesQueueChanges = true
       }
       if (data.type === OFFLINE_CHECKINS_CHANGED || data.type === SW_MSG_SYNC_COMPLETE) {
@@ -94,8 +99,17 @@ export function useOfflineCheckinCount(): PendingCount | null {
       }
     }
 
+    const queryWorkerSupport = () => {
+      try {
+        worker?.controller?.postMessage({ type: SW_MSG_QUEUE_CHANGES_SUPPORTED })
+      } catch {
+        receivesQueueChanges = false
+      }
+    }
+
     const onControllerChange = () => {
       receivesQueueChanges = false
+      queryWorkerSupport()
       invalidate()
     }
 
@@ -121,6 +135,7 @@ export function useOfflineCheckinCount(): PendingCount | null {
     window.addEventListener('focus', invalidate)
     window.addEventListener('online', invalidate)
     window.addEventListener('offline', stopFallback)
+    queryWorkerSupport()
     invalidate()
 
     return () => {

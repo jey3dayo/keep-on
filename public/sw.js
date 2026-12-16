@@ -442,6 +442,10 @@ self.addEventListener('sync', (event) => {
 
 // メッセージハンドラ: 更新通知・サインアウト時のキャッシュクリア
 self.addEventListener('message', (event) => {
+  if (event.data?.type === 'QUEUE_CHANGES_SUPPORTED') {
+    event.source?.postMessage({ type: 'QUEUE_CHANGES_SUPPORTED' })
+  }
+
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting()
   }

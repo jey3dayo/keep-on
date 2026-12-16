@@ -1,7 +1,7 @@
 import '@/lib/i18n'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { OFFLINE_CHECKINS_CHANGED } from '@/constants/pwa'
+import { OFFLINE_CHECKINS_CHANGED, SW_MSG_QUEUE_CHANGES_SUPPORTED } from '@/constants/pwa'
 import { SyncProvider } from '@/contexts/SyncContext'
 import type { QueuedCheckin } from '@/lib/pwa/offline-queue'
 import { SyncIndicator } from './SyncIndicator'
@@ -25,9 +25,11 @@ const indicator = (
 )
 
 function mockWorker({ online = true, visible = true } = {}) {
-  vi.stubGlobal('navigator', { onLine: online, serviceWorker: Object.assign(new EventTarget(), { controller: {} }) })
+  const worker = Object.assign(new EventTarget(), { controller: { postMessage: vi.fn() } })
+  vi.stubGlobal('navigator', { onLine: online, serviceWorker: worker })
   vi.stubGlobal('SyncManager', {})
   vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visible ? 'visible' : 'hidden')
+  return worker
 }
 
 async function advanceQueueTime(milliseconds: number) {
@@ -97,7 +99,9 @@ describe('SyncIndicator', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('未送信 1件'))
 
     queueMock.mockResolvedValue([queued('current'), queued('current'), queued('previous')])
-    fireEvent(channel, new MessageEvent('message', { data: null }))
+    act(() => {
+      channel.dispatchEvent(new MessageEvent('message', { data: null }))
+    })
 
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('未送信 2件'))
   })
@@ -114,6 +118,25 @@ describe('SyncIndicator', () => {
     await advanceQueueTime(5000)
 
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('現行Workerはキューに変化がなくても未送信数を最終確認値に降格させない', async () => {
+    vi.useFakeTimers()
+    const worker = mockWorker()
+    queueMock.mockResolvedValue([queued('current')])
+    render(indicator)
+    await advanceQueueTime(0)
+    expect(worker.controller.postMessage).toHaveBeenCalledWith({ type: SW_MSG_QUEUE_CHANGES_SUPPORTED })
+
+    const reply = new MessageEvent('message', { data: { type: SW_MSG_QUEUE_CHANGES_SUPPORTED } })
+    Object.defineProperty(reply, 'source', { value: worker.controller })
+    act(() => {
+      worker.dispatchEvent(reply)
+    })
+    await advanceQueueTime(60_000)
+
+    expect(screen.getByRole('status')).toHaveTextContent('未送信 1件')
+    expect(screen.getByRole('status')).not.toHaveTextContent('最終確認')
   })
 
   it('旧Workerの有限再確認後は残数を最終確認値と明示する', async () => {
