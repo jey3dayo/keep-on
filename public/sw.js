@@ -363,6 +363,7 @@ self.addEventListener('sync', (event) => {
       const db = await openDb()
       let replayedCount = 0
       let hasRetryableError = false
+      let queueChanged = false
       try {
         const items = await getAllItems(db)
         const sorted = [...items].sort((a, b) => a.timestamp - b.timestamp)
@@ -373,6 +374,7 @@ self.addEventListener('sync', (event) => {
           if (!item.userId) {
             console.warn('[sw] discarding offline checkin without userId', item.id)
             await deleteItem(db, item.id)
+            queueChanged = true
             continue
           }
 
@@ -395,6 +397,7 @@ self.addEventListener('sync', (event) => {
             break
           } else if (res.ok) {
             await deleteItem(db, item.id)
+            queueChanged = true
             replayedCount++
           } else if (isNonRetryableOfflineCheckinStatus(res.status)) {
             console.warn('[sw] discarding non-retryable offline checkin', {
@@ -402,6 +405,7 @@ self.addEventListener('sync', (event) => {
               status: res.status,
             })
             await deleteItem(db, item.id)
+            queueChanged = true
           } else if (res.status === 401 || res.status === 408 || res.status === 429 || res.status >= 500) {
             // 認証切れ・レート制限・サーバー障害は将来成功しうるためキューに残す
             hasRetryableError = true
@@ -414,6 +418,9 @@ self.addEventListener('sync', (event) => {
         }
       } finally {
         db.close()
+        if (queueChanged) {
+          await broadcastToClients({ type: 'OFFLINE_CHECKINS_CHANGED' }).catch(() => undefined)
+        }
       }
 
       // replay 完了をクライアントに通知（router.refresh のトリガー）
@@ -435,6 +442,10 @@ self.addEventListener('sync', (event) => {
 
 // メッセージハンドラ: 更新通知・サインアウト時のキャッシュクリア
 self.addEventListener('message', (event) => {
+  if (event.data?.type === 'QUEUE_CHANGES_SUPPORTED') {
+    event.source?.postMessage({ type: 'QUEUE_CHANGES_SUPPORTED' })
+  }
+
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting()
   }

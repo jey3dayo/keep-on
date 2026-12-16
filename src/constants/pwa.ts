@@ -10,6 +10,8 @@ export function isNonRetryableOfflineCheckinStatus(status: number): boolean {
 
 /** SW → クライアント メッセージタイプ（sw.js と同期すること） */
 export const SW_MSG_SYNC_COMPLETE = 'SYNC_CHECKINS_COMPLETE' as const
+export const OFFLINE_CHECKINS_CHANGED = 'OFFLINE_CHECKINS_CHANGED' as const
+export const SW_MSG_QUEUE_CHANGES_SUPPORTED = 'QUEUE_CHANGES_SUPPORTED' as const
 export const SW_MSG_SKIP_WAITING = 'SKIP_WAITING' as const
 
 /** クライアント → SW メッセージタイプ（sw.js と同期すること） */
