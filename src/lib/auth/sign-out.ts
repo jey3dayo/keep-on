@@ -10,12 +10,12 @@ const PURGE_TIMEOUT_MS = 700
 export type SignOutQueueState = { type: 'empty' } | { type: 'pending'; count: number } | { type: 'unknown' }
 
 export async function inspectSignOutQueue(userId: string | null): Promise<SignOutQueueState> {
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let timer: number | undefined
   try {
     const items = await Promise.race([
       getAllQueuedCheckins(),
       new Promise<undefined>((resolve) => {
-        timer = setTimeout(resolve, INSPECT_TIMEOUT_MS)
+        timer = window.setTimeout(resolve, INSPECT_TIMEOUT_MS)
       }),
     ])
     if (!items || (items.length > 0 && !userId)) {
@@ -27,7 +27,7 @@ export async function inspectSignOutQueue(userId: string | null): Promise<SignOu
   } catch {
     return { type: 'unknown' }
   } finally {
-    clearTimeout(timer)
+    window.clearTimeout(timer)
   }
 }
 
