@@ -317,6 +317,24 @@
     "update": "更新する",
     "refreshing": "最新の状態に更新中…"
   },
+  "recovery": {
+    "retry": "再試行",
+    "auth": {
+      "metaDescription": "認証状態を確認できませんでした",
+      "metaTitle": "認証が必要です - KeepOn",
+      "title": "認証が必要です",
+      "message": "セッションを確認できませんでした。",
+      "nextStep": "再度サインインしてください。",
+      "signInAgain": "サインインし直す"
+    },
+    "offline": {
+      "metaDescription": "インターネット接続が必要です",
+      "metaTitle": "オフライン - KeepOn",
+      "title": "オフラインです",
+      "message": "インターネット接続が必要です。",
+      "nextStep": "接続を確認してもう一度お試しください。"
+    }
+  },
   "errors": {
     "habits": {
       "forbidden": "この操作を実行する権限がありません"
