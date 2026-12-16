@@ -20,7 +20,7 @@ runs:
         if [ "${{ github.event_name }}" = "pull_request" ]; then
           base_ref="${{ github.event.pull_request.base.sha }}"
 
-          if [ -z "$base_ref" ] || ! changed_files=$(git diff --name-only "$base_ref..HEAD" --); then
+          if [ -z "$base_ref" ] || ! changed_files=$(git diff --no-renames --name-only "$base_ref..HEAD" --); then
             echo "Pull request base unavailable; running full checks"
             echo "docs-only=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -29,7 +29,7 @@ runs:
           base_sha="${{ github.event.merge_group.base_sha }}"
           head_sha="${{ github.event.merge_group.head_sha }}"
 
-          if [ -z "$base_sha" ] || [ -z "$head_sha" ] || ! changed_files=$(git diff --name-only "$base_sha..$head_sha" --); then
+          if [ -z "$base_sha" ] || [ -z "$head_sha" ] || ! changed_files=$(git diff --no-renames --name-only "$base_sha..$head_sha" --); then
             echo "Merge group range unavailable; running full checks"
             echo "docs-only=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -49,7 +49,7 @@ runs:
 
             # force-push などで before_sha が到達不能な場合があるためフォールバック
             if git rev-parse --verify "$before_sha^{commit}" >/dev/null 2>&1; then
-              changed_files=$(git diff --name-only "$before_sha..$current_sha")
+              changed_files=$(git diff --no-renames --name-only "$before_sha..$current_sha")
             else
               echo "Before SHA not accessible (possibly force push). Listing all files"
               changed_files=$(git ls-tree -r --name-only "$current_sha")
