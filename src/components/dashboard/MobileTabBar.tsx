@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+import { AnalyticsLinkIcon } from '@/components/dashboard/AnalyticsLinkIcon'
 import { NAV_ITEMS, type NavItem } from '@/constants/navigation'
 import { cn } from '@/lib/utils'
 
@@ -25,7 +26,11 @@ function TabItem({ item, pathname }: { item: NavItem; pathname: string }) {
       href={item.url}
       prefetch={false}
     >
-      <item.icon aria-hidden="true" className="size-5 shrink-0" />
+      {item.url === '/analytics' ? (
+        <AnalyticsLinkIcon className="size-5" icon={item.icon} />
+      ) : (
+        <item.icon aria-hidden="true" className="size-5 shrink-0" />
+      )}
       <span className="truncate text-[10px] leading-none">{t(item.titleKey)}</span>
     </Link>
   )
