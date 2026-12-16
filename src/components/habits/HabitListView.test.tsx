@@ -1,6 +1,7 @@
 import '@/lib/i18n'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useCallback } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { SyncProvider, useSyncContext } from '@/contexts/SyncContext'
 import type { HabitWithProgress } from '@/types/habit'
@@ -63,13 +64,15 @@ const habits = [
 
 function SyncControls() {
   const { endSync, startSync } = useSyncContext()
+  const begin = useCallback(() => startSync('test-checkin'), [startSync])
+  const finish = useCallback(() => endSync('test-checkin'), [endSync])
 
   return (
     <>
-      <button onClick={() => startSync('test-checkin')} type="button">
+      <button onClick={begin} type="button">
         fixture start
       </button>
-      <button onClick={() => endSync('test-checkin')} type="button">
+      <button onClick={finish} type="button">
         fixture end
       </button>
     </>
