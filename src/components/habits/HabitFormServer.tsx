@@ -384,6 +384,7 @@ function HabitReminderField({ control, selectedColorValue, t }: HabitFormFieldPr
               </p>
             </div>
             <input
+              aria-describedby={descriptionId}
               aria-labelledby={titleId}
               className="rounded-lg border border-border bg-background px-3 py-2 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/50"
               onChange={handleReminderChange}
