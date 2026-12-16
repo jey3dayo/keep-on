@@ -4,11 +4,12 @@ import { createId } from '@paralleldrive/cuid2'
 import { addDays, eachDayOfInterval, endOfMonth, format, getDay, startOfMonth, subMonths } from 'date-fns'
 import { ja } from 'date-fns/locale'
 import { useRouter } from 'next/navigation'
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, RefObject } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
 import { addCheckinAction } from '@/app/actions/habits/checkin'
 import { clearCheckinAction } from '@/app/actions/habits/clear-checkin'
 import { removeSkipAction } from '@/app/actions/habits/skip'
+import { Button } from '@/components/basics/Button'
 import type { Period, WeekStartDay } from '@/constants/habit'
 import { formatSerializableError, type SerializableHabitError } from '@/lib/errors/serializable'
 import i18n from '@/lib/i18n'
@@ -154,8 +155,8 @@ function getLegendSteps(frequency: number): number[] {
 }
 
 function getCellStyle(cell: DayCell, accentColor: string, frequency: number) {
-  // チェックインとスキップは排他ではない（チェックイン後にスキップした日が実際に発生しうる。
-  // 詳細は enqueueTap 付近のコメント参照）。count > 0 かつ isSkip のセルは、どちらの状態も
+  // チェックインとスキップは排他ではない（チェックイン後にスキップした日が実際に発生しうる）。
+  // count > 0 かつ isSkip のセルは、どちらの状態も
   // 見た目から読み取れるよう、チェックインの背景色とスキップの破線枠を両方適用する。
   if (cell.count > 0) {
     return {
@@ -185,8 +186,7 @@ function getCellTitle(cell: DayCell, frequency: number): string {
 
 /**
  * スクリーンリーダー向けの `aria-label`。マウス向けの `title`（`getCellTitle`）とは別に、
- * 「年を省略しない自然言語の日付＋現在の状態のみ」の文字列を作る。次の操作（追加/削除/
- * スキップ解除）はここに含めない（`aria-describedby` 側の責務。`getCellDescriptionText` 参照）。
+ * 「年を省略しない自然言語の日付＋現在の状態のみ」の文字列を作る。
  *
  * 月外の padding セル（同じ日付が隣接月のグリッドにも重複して現れる）は、操作対象になり得ず
  * 状態を持たないため、日付のみを返す（冗長な状態説明を足さない）。
@@ -229,106 +229,19 @@ function getCellDisabledReason(cell: DayCell, archived: boolean, todayDateKey: s
   return null
 }
 
-/**
- * 有効セルの「次の操作」を、入力方法に依存しない表現（「タップで〜」と書かない）で返す。
- * `enqueueTap` と同じ優先順位（isSkip を最優先）で判定する。
- * `isPeriodFull` は呼び出し元が期間合計（daily/weekly/monthly）から算出したもの。
- * 破壊的な操作（全削除）は件数を含めることで、実行前に影響範囲が分かるようにする。
- */
-function getCellActionDescription(cell: DayCell, isPeriodFull: (cell: DayCell) => boolean): string {
-  if (cell.isSkip) {
-    return 'スキップを解除'
-  }
-  if (cell.count > 0 && isPeriodFull(cell)) {
-    return `この日の${cell.count}件を削除`
-  }
-  return '追加'
-}
-
-/**
- * セルの `aria-describedby` が参照する説明文。無効セルは理由、有効セルは次の操作を返す。
- * 月外の padding セルは対象外（null）。
- */
-function getCellDescriptionText(
-  cell: DayCell,
-  archived: boolean,
-  todayDateKey: string,
-  isPeriodFull: (cell: DayCell) => boolean
-): string | null {
-  if (!cell.isCurrentMonth) {
-    return null
-  }
-  const disabledReason = getCellDisabledReason(cell, archived, todayDateKey)
-  if (disabledReason) {
-    return disabledReason
-  }
-  return getCellActionDescription(cell, isPeriodFull)
-}
-
-interface SelectedDateInfo {
-  /** 上限到達・スキップ中など、次のタップが何を意味するかのヒント文言 */
-  hint: string
-  /** `${M月d日}の情報` に続く達成状況の本文 */
-  primary: string
-}
-
-/**
- * カレンダー外に表示する「選択中の日」の情報テキストを組み立てる。
- * セル自体（CalendarCell）の見た目・aria-label は変更せず、この表示専用のテキストを別途導出する。
- *
- * `isPeriodFull`（選択日が属する期間の合計が frequency 以上か）は enqueueTap の kind 決定と
- * 同じ規則を使う。日別カウントだけで「上限到達＝削除」と判定すると、週次・月次でチェックインが
- * 複数日に散っている場合に、実際にはタップしても add が試みられる（サーバーに拒否される）のに
- * 「次のタップで削除されます」と誤って案内してしまう。
- */
-function getSelectedDateInfo(
-  dateKey: string,
-  count: number,
-  isSkip: boolean,
-  frequency: number,
-  isPeriodFull: boolean
-): SelectedDateInfo {
-  const dateLabel = format(parseDateKey(dateKey), 'M月d日', { locale: ja })
-
-  if (isSkip && count === 0) {
-    return {
-      hint: 'タップでスキップを解除',
-      primary: `${dateLabel}の情報: スキップ`,
-    }
-  }
-
-  // count > 0 かつ isSkip（チェックイン後にスキップした日）は、enqueueTap がスキップ解除を
-  // 優先するため、次のタップの意味は「上限到達なら削除」ではなく常に「スキップ解除」になる
+function getDateActionKind(count: number, isSkip: boolean, isPeriodFull: boolean): PendingOp['kind'] {
   if (isSkip) {
-    return {
-      hint: 'タップでスキップを解除',
-      primary: `${dateLabel}の情報: ${count}/${frequency}回・スキップ`,
-    }
+    return 'removeSkip'
   }
-
-  if (count > 0 && isPeriodFull) {
-    return {
-      hint: '上限に達しています。次のタップで削除されます',
-      primary: `${dateLabel}の情報: ${count}/${frequency}回`,
-    }
-  }
-
-  return {
-    hint: 'タップで追加',
-    primary: `${dateLabel}の情報: ${count}/${frequency}回`,
-  }
+  return count > 0 && isPeriodFull ? 'clear' : 'add'
 }
 
-/**
- * セルのタップを無効化すべきか判定する。
- *
- * - 前後月からのはみ出しセル（同じ日付が2グリッドに出るため操作対象を1つに絞る）
- * - 未来日
- * - アーカイブ済み習慣
- * - `isDateKeyWithinWindow` の許容ウィンドウ外（サーバー側 `validateHabitActionInput` と同じ判定）
- */
+function isDateEditable(dateKey: string, archived: boolean, todayDateKey: string): boolean {
+  return !archived && dateKey <= todayDateKey && isDateKeyWithinWindow(dateKey, todayDateKey)
+}
+
 function isCellTapDisabled(cell: DayCell, archived: boolean, todayDateKey: string): boolean {
-  return !cell.isCurrentMonth || cell.isFuture || archived || !isDateKeyWithinWindow(cell.dateKey, todayDateKey)
+  return !(cell.isCurrentMonth && isDateEditable(cell.dateKey, archived, todayDateKey))
 }
 
 /** `weeks`（1ヶ月ぶんの週グリッド）から dateKey に一致するセルを探す */
@@ -470,6 +383,17 @@ function computeInitialFocusDateKey(
   return pastOrToday.length > 0 ? (pastOrToday.at(-1) ?? null) : enabledDateKeys[0]
 }
 
+function getCalendarCellTabIndex(disabled: boolean, isTabStop: boolean): number | undefined {
+  // disabled セルはネイティブの disabled 属性だけでフォーカス対象から除外される。
+  // disabled な button に明示的な tabIndex（0 や -1）を与えると、一部の DOM 実装
+  // （jsdom を含む）で「disabled のはずなのに .focus() が効いてしまう」挙動になる
+  // ことが実測で確認できたため、disabled セルには tabIndex 自体を渡さない。
+  if (disabled) {
+    return undefined
+  }
+  return isTabStop ? 0 : -1
+}
+
 interface CalendarCellProps {
   accentColor: string
   cell: DayCell
@@ -484,7 +408,7 @@ interface CalendarCellProps {
    * 直接 state を更新するが、その後に呼ぶ `.focus()` がこの `onFocus` も発火させる。
    * `setFocusedDateKey` 側で同値なら更新をスキップするため、二重更新にはならない
    * （外部レビュー指摘: ポインタでフォーカスした位置が roving state に反映されない問題）。
-   * mutation は起こさない（addCheckinAction 等は Enter/Space/click のみ）。
+   * mutation は起こさない。
    */
   onFocus: (cell: DayCell, monthLabel: string) => void
   onKeyDown: (
@@ -493,7 +417,7 @@ interface CalendarCellProps {
     monthLabel: string,
     weeks: DayCell[][]
   ) => void
-  onTap: (cell: DayCell) => void
+  onSelect: (cell: DayCell, focusSummary: boolean) => void
   /**
    * button 要素への参照登録。`refKey`（`${monthLabel}:${dateKey}`）と、それを受け取る安定した
    * コールバック（親の useRef を更新するだけで参照は変わらない）を分けて渡すことで、
@@ -501,6 +425,7 @@ interface CalendarCellProps {
    */
   refKey: string
   registerCellRef: (key: string, el: HTMLButtonElement | null) => void
+  selected: boolean
   tabIndex: number | undefined
   weeks: DayCell[][]
 }
@@ -510,7 +435,7 @@ function CalendarCell({
   accentColor,
   frequency,
   disabled,
-  onTap,
+  onSelect,
   onKeyDown,
   onFocus,
   descriptionId,
@@ -518,13 +443,17 @@ function CalendarCell({
   weeks,
   refKey,
   registerCellRef,
+  selected,
   tabIndex,
 }: CalendarCellProps) {
   const title = getCellTitle(cell, frequency)
   const ariaLabel = getCellAriaLabel(cell, frequency)
-  const handleClick = useCallback(() => {
-    onTap(cell)
-  }, [cell, onTap])
+  const handleClick = useCallback(
+    (event: ReactMouseEvent<HTMLButtonElement>) => {
+      onSelect(cell, event.detail === 0)
+    },
+    [cell, onSelect]
+  )
   const handleKeyDown = useCallback(
     (event: ReactKeyboardEvent<HTMLButtonElement>) => {
       onKeyDown(event, cell, monthLabel, weeks)
@@ -556,6 +485,7 @@ function CalendarCell({
         // 届かないが、丸め誤差での被りに備えて focus 中だけ z-10 で最前面に出す。
         'focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         !disabled && 'cursor-pointer',
+        selected && 'outline-2 outline-ring outline-offset-1',
         !cell.isCurrentMonth && 'opacity-30',
         cell.isFuture && 'opacity-10',
         cell.count === 0 && !cell.isSkip && 'bg-muted'
@@ -657,7 +587,7 @@ function computeEffectiveCount(
  * frequency の上限は日別ではなく期間単位で強制される（`createCheckinWithLimit` 参照）ため、
  * 「タップした日のカウント」だけを見て add/clear を決めると、週次・月次でチェックインが
  * 複数日に散っているときに誤判定する（同日に frequency 分無くても期間が満杯ならタップは
- * 拒否される）。呼び出し元によって「実効カウントの取得元」が異なる（enqueueTap は
+ * 拒否される）。呼び出し元によって「実効カウントの取得元」が異なる（enqueueDayAction は
  * confirmedCountsRef + pendingOpsRef から同期的に、選択中日の表示ヒントは表示用の
  * counts state から）ため、アクセサ関数として注入する。
  *
@@ -742,6 +672,118 @@ function removePendingOp(pendingOps: Map<string, PendingOp[]>, dateKey: string, 
   }
 }
 
+interface CalendarDaySelection {
+  dateKey: string
+  focusSummary: boolean
+  kind: PendingOp['kind']
+}
+
+interface CalendarDayActionInfo {
+  count: number
+  isSkip: boolean
+  kind: PendingOp['kind']
+  periodTotal: number
+}
+
+interface SelectedCalendarDay extends CalendarDayActionInfo {
+  canApply: boolean
+  date: string
+  dateKey: string
+}
+
+interface CalendarDaySummaryProps {
+  day: SelectedCalendarDay | null
+  frequency: number
+  onApply: (event: ReactMouseEvent<HTMLButtonElement>) => void
+  summaryId: string
+  summaryRef: RefObject<HTMLDivElement | null>
+}
+
+function isVisibleEditableDate(
+  dateKey: string,
+  archived: boolean,
+  todayDateKey: string,
+  monthLabels: string[]
+): boolean {
+  return (
+    isDateEditable(dateKey, archived, todayDateKey) &&
+    monthLabels.includes(format(parseDateKey(dateKey), 'yyyy年M月', { locale: ja }))
+  )
+}
+
+function getSelectedCalendarDay(
+  selection: CalendarDaySelection | null,
+  getDayActionInfo: (dateKey: string) => CalendarDayActionInfo
+): SelectedCalendarDay | null {
+  if (!selection) {
+    return null
+  }
+  const { dateKey, kind } = selection
+  const info = getDayActionInfo(dateKey)
+  return {
+    ...info,
+    canApply: kind === info.kind,
+    date: format(parseDateKey(dateKey), 'M月d日', { locale: ja }),
+    dateKey,
+  }
+}
+
+function getSelectedDaySummary(day: SelectedCalendarDay, frequency: number): string {
+  const { count, date, isSkip } = day
+  if (isSkip && count === 0) {
+    return `${date}の情報: スキップ`
+  }
+  return `${date}の情報: ${count}/${frequency}回${isSkip ? '・スキップ' : ''}`
+}
+
+function CalendarDaySummary({ day, frequency, onApply, summaryId, summaryRef }: CalendarDaySummaryProps) {
+  const actionLabel = day
+    ? {
+        add: i18n.t('habits.calendar.addSelected'),
+        clear: i18n.t('habits.calendar.clearSelected', { date: day.date, total: day.count }),
+        removeSkip: i18n.t('habits.calendar.unskipSelected'),
+      }[day.kind]
+    : null
+  const hintId = `${summaryId}-reselect`
+
+  return (
+    <div
+      aria-describedby={day && !day.canApply ? hintId : undefined}
+      aria-labelledby={summaryId}
+      className="min-h-[3.5rem] rounded-md border border-dashed p-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+      ref={summaryRef}
+      role="region"
+      tabIndex={-1}
+    >
+      {day ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p id={summaryId}>{getSelectedDaySummary(day, frequency)}</p>
+          {day.canApply ? (
+            <Button
+              aria-describedby={summaryId}
+              className="min-h-11"
+              key={day.dateKey}
+              onClick={onApply}
+              size="sm"
+              variant={day.kind === 'clear' ? 'destructive' : 'outline'}
+            >
+              {actionLabel}
+            </Button>
+          ) : (
+            <p className="text-muted-foreground text-xs" id={hintId}>
+              {i18n.t('habits.calendar.reselectDay')}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-xs" id={summaryId}>
+          {i18n.t('habits.calendar.empty')}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function HabitCalendarHeatmap({
   checkinCounts,
   skipDates = EMPTY_SKIP_DATES,
@@ -818,12 +860,13 @@ export function HabitCalendarHeatmap({
   const [counts, setCounts] = useState<Map<string, number>>(() => new Map(checkinCounts))
   const [skipSet, setSkipSet] = useState<Set<string>>(() => new Set(skipDates))
 
-  // 直近にタップされたセルの dateKey。カレンダー外の情報表示に使う。
-  // enqueueTap の中でのみ更新し、enqueueRestore（undo の復元）では更新しない
-  // （undo 実行中にユーザーが見ている別の日の表示が勝手に変わらないようにするため）。
-  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null)
+  const [selection, setSelection] = useState<CalendarDaySelection | null>(null)
+  const selectedDateKey = selection?.dateKey
+  const selectionSummaryId = useId()
+  const selectionInstructionsId = useId()
+  const selectionSummaryRef = useRef<HTMLDivElement>(null)
 
-  // 表示 state を「確定値 + 未確定操作列」から再構築する。呼び出し側（enqueueTap /
+  // 表示 state を「確定値 + 未確定操作列」から再構築する。呼び出し側（enqueueDayAction /
   // runTask の finally / props 再同期）が confirmedCountsRef・confirmedSkipRef・
   // pendingOpsRef のいずれかを更新した直後に呼ぶ。
   const recomputeDisplay = useCallback(() => {
@@ -898,6 +941,36 @@ export function HabitCalendarHeatmap({
   // monthList のインデックスに対応する monthLabel の一覧。月境界をまたいだ props 更新
   // （後述の focusedDateKeyByMonth 同期）で「どの月が新しく増えたか」を判定するために使う。
   const monthLabels = useMemo(() => monthList.map((month) => format(month, 'yyyy年M月', { locale: ja })), [monthList])
+
+  if (selectedDateKey && !isVisibleEditableDate(selectedDateKey, archived, todayDateKey, monthLabels)) {
+    setSelection(null)
+  }
+
+  useEffect(() => {
+    if (selection?.focusSummary) {
+      selectionSummaryRef.current?.focus()
+    }
+  }, [selection])
+
+  const getDayActionInfo = useCallback(
+    (dateKey: string): CalendarDayActionInfo => {
+      const count = counts.get(dateKey) ?? 0
+      const isSkip = skipSet.has(dateKey)
+      const periodTotal = sumEffectiveCountOverPeriod(dateKey, period, weekStartDay, (key) => counts.get(key) ?? 0)
+      return { count, isSkip, kind: getDateActionKind(count, isSkip, periodTotal >= frequency), periodTotal }
+    },
+    [counts, frequency, period, skipSet, weekStartDay]
+  )
+
+  const selectDay = useCallback(
+    (cell: DayCell, focusSummary: boolean) => {
+      if (isCellTapDisabled(cell, archived, todayDateKey)) {
+        return
+      }
+      setSelection({ dateKey: cell.dateKey, focusSummary, kind: getDayActionInfo(cell.dateKey).kind })
+    },
+    [archived, getDayActionInfo, todayDateKey]
+  )
 
   // roving tabindex: 月ごとに「現在フォーカスされている dateKey」を1つだけ保持する。
   // ref ではなく state にする理由は、tabIndex（0/-1）を実際に DOM へ反映させ、Tab で
@@ -1195,7 +1268,7 @@ export function HabitCalendarHeatmap({
   // 理由でも、クライアントの期間合計（確定値 + 未確定操作列から算出）自体が stale な
   // 可能性を示す兆候である。他タブ・他端末で同じ期間の枠が埋まった場合、この画面の
   // snapshot は古いままなので「まだ空きがある」と誤判定して add を選び続け、
-  // created:false → 再同期なし → 次のタップも同じ古い合計で add を選ぶ、という
+  // created:false → 再同期なし → 明示的な追加でも同じ古い合計を使う、という
   // 行き止まりに陥る（チェックイン済みのセルが clear に到達できず手動リロードするまで
   // 削除できない）。rejected は認証・認可・入力検証の拒否でクライアントの状態モデルとは
   // 無関係なため、再同期は不要（PerformResult の JSDoc 参照）。
@@ -1247,49 +1320,22 @@ export function HabitCalendarHeatmap({
     [clearPending, performAdd, performClear, performRemoveSkip, recomputeDisplay, scheduleRefresh]
   )
 
-  // タップのたびに「今その dateKey がどうなっているか」（確定値 + 積み済みの未確定操作列）を
-  // 見て操作種別を即座に決め、対応する未確定操作もその場で（キュー実行を待たず）積んで
-  // 表示へ反映する。これにより連打中も UI が即座に反応し、かつ「add が積み残っている状態で
-  // clear が割り込む」ような場合も、割り込んだ時点で既に反映済みの値を対象にするため矛盾は
-  // 起きない（`computeEffectiveCount` が未確定操作列を登録順に適用するため）。
-  const enqueueTap = useCallback(
-    (cell: DayCell) => {
-      if (isCellTapDisabled(cell, archived, todayDateKey)) {
+  const enqueueDayAction = useCallback(
+    (dateKey: string, kind: PendingOp['kind'], shownCount: number) => {
+      if (!isDateEditable(dateKey, archived, todayDateKey)) {
         return
       }
 
-      const { dateKey } = cell
-      setSelectedDateKey(dateKey)
       const currentCount = computeEffectiveCount(dateKey, confirmedCountsRef.current, pendingOpsRef.current)
       const isSkip = computeEffectiveIsSkip(dateKey, confirmedSkipRef.current, pendingOpsRef.current)
-      // frequency の上限は日別ではなく期間単位（daily/weekly/monthly）で強制される
-      // （`createCheckinWithLimit` 参照）。同一期間内の他日にチェックインが散っている場合、
-      // 「その日のカウント」だけでは期間が満杯かどうか判定できない
-      // （P1: 週次・月次でチェックインが削除できなくなる不具合の修正）。
       const periodTotal = sumEffectiveCountOverPeriod(dateKey, period, weekStartDay, (key) =>
         computeEffectiveCount(key, confirmedCountsRef.current, pendingOpsRef.current)
       )
-
-      // isSkip を count に関わらず最優先で見る: チェックインとスキップは排他ではなく、
-      // 同一日にチェックイン済みかつスキップ済みという状態が通常操作（ダッシュボードで
-      // 「今日チェックイン → スキップ」）で実際に発生しうる。この状態でのタップは
-      // 「スキップ日はタップでスキップ解除のみ」という仕様どおりに解釈する必要があるため、
-      // count による循環トグル（add/clear）より isSkip を先に判定する。
-      //
-      // clear の判定は「その日にカウントがあり、かつ期間が満杯」。period が daily のときは
-      // periodTotal === currentCount になるため、この条件は旧来の `currentCount >= frequency`
-      // と完全に一致する（回帰なし）。period total は常に currentCount 以上（当日ぶんを含む
-      // 合計のため）なので、`currentCount >= frequency` は `currentCount > 0 && periodTotal >=
-      // frequency` の部分集合であり、別条件として重複させる必要はない。
-      // 期間が満杯でもその日のカウントが0のセルは add を試み、サーバー側の created:false と
-      // トーストで「上限到達」を伝える（現状どおり）。
-      let kind: PendingOp['kind']
-      if (isSkip) {
-        kind = 'removeSkip'
-      } else if (currentCount > 0 && periodTotal >= frequency) {
-        kind = 'clear'
-      } else {
-        kind = 'add'
+      if (getDateActionKind(currentCount, isSkip, periodTotal >= frequency) !== kind) {
+        return
+      }
+      if (kind === 'clear' && currentCount !== shownCount) {
+        return
       }
 
       const op: PendingOp = { id: createId(), kind }
@@ -1312,14 +1358,6 @@ export function HabitCalendarHeatmap({
   )
 
   // undo トースト（performClear）から呼ばれる、削除件数ぶんの add を復元するキュー投入。
-  //
-  // enqueueTap は再利用しない: enqueueTap は「今の実効カウント」から kind を動的に決める
-  // （上限到達なら clear、そうでなければ add という cycle 判定）。復元をそのまま
-  // enqueueTap を count 回呼ぶ形にすると、途中で別のタップが割り込んで frequency に
-  // 達した場合、以後の呼び出しが add ではなく clear になってしまう。そのため
-  // kind: 'add' を固定した PendingOp を直接 pendingOpsRef / taskChainRef へ積む
-  // 専用ロジックにしている（enqueueTap の該当部分とほぼ同じ形だが kind 固定・count 回
-  // ループする点だけが異なる）。
   const enqueueRestore = useCallback(
     async (dateKey: string, count: number) => {
       const results: Promise<PerformResult>[] = []
@@ -1330,7 +1368,7 @@ export function HabitCalendarHeatmap({
         recomputeDisplay()
 
         addPending(dateKey)
-        // enqueueTap と同じ単一チェーン（taskChainRef）に乗せる。undo からの復元も
+        // undo からの復元も
         // habit 全体の直列化に従うため、進行中の他日への操作と投入順がズレない。
         const previous = taskChainRef.current
         // 復元中は個別トーストを抑制し、この関数末尾の集約トーストだけを出す
@@ -1386,43 +1424,21 @@ export function HabitCalendarHeatmap({
   // レンダーのたびに ref へ書き写す（副作用ではなく値の写しなので useEffect は使わない）。
   enqueueRestoreRef.current = enqueueRestore
 
-  // counts/skipSet（pending 中の値も反映済みの表示 state）から都度導出するため、
-  // pending → 確定への遷移でも自動的に最新値になる
-  const selectedDateInfo = useMemo(() => {
-    if (!selectedDateKey) {
-      return null
-    }
-    // 表示用の counts state（confirmedCounts + pendingOps を畳み込んだもの）から期間合計を
-    // 求める。enqueueTap の kind 決定と同じ「期間合計 >= frequency」規則で「次のタップは
-    // 削除」のヒントを出す（daily では periodTotal === その日の count になるため回帰なし）。
-    const periodTotal = sumEffectiveCountOverPeriod(
-      selectedDateKey,
-      period,
-      weekStartDay,
-      (key) => counts.get(key) ?? 0
-    )
-    return getSelectedDateInfo(
-      selectedDateKey,
-      counts.get(selectedDateKey) ?? 0,
-      skipSet.has(selectedDateKey),
-      frequency,
-      periodTotal >= frequency
-    )
-  }, [counts, frequency, period, selectedDateKey, skipSet, weekStartDay])
+  const selectedDay = useMemo(() => getSelectedCalendarDay(selection, getDayActionInfo), [getDayActionInfo, selection])
 
-  const periodTotals = new Map<string, number>()
-  const isCellPeriodFull = (cell: DayCell) => {
-    if (period === 'daily') {
-      return cell.count >= frequency
-    }
-    const { start, end, startKey } = getPeriodDateRange(cell.dateKey, period, weekStartDay)
-    let total = periodTotals.get(startKey)
-    if (total === undefined) {
-      total = sumEffectiveCountInRange(start, end, (key) => counts.get(key) ?? 0)
-      periodTotals.set(startKey, total)
-    }
-    return total >= frequency
-  }
+  const applySelectedAction = useCallback(
+    (event: ReactMouseEvent<HTMLButtonElement>) => {
+      if (!selectedDay?.canApply) {
+        return
+      }
+      const { count, dateKey, kind, periodTotal } = selectedDay
+      if (event.currentTarget === document.activeElement && (kind !== 'add' || periodTotal + 1 >= frequency)) {
+        selectionSummaryRef.current?.focus({ preventScroll: true })
+      }
+      enqueueDayAction(dateKey, kind, count)
+    },
+    [enqueueDayAction, frequency, selectedDay]
+  )
 
   const weekdayLabels = WEEKDAY_KEYS.map((day) => i18n.t(`habits.calendar.weekdays.${day}`))
 
@@ -1453,27 +1469,17 @@ export function HabitCalendarHeatmap({
         </div>
       </div>
 
-      {/*
-        選択中の日の情報表示。セル自体（CalendarCell）の見た目・aria-label は一切変更しない。
-        aria-live は付けない: セルの aria-label に既に `2026-09-08 3/8回` 形式の情報があり、
-        この領域はその視覚的な補完に過ぎない。aria-live="polite" を付けると連打のたびに
-        読み上げが発生し洪水になるため付けない。
-      */}
-      <div className="min-h-[3.5rem] rounded-md border border-dashed p-3 text-sm">
-        {selectedDateInfo ? (
-          <div className="space-y-1">
-            <p>{selectedDateInfo.primary}</p>
-            <p className="text-muted-foreground text-xs">{selectedDateInfo.hint}</p>
-          </div>
-        ) : (
-          <p className="text-muted-foreground text-xs">{i18n.t('habits.calendar.empty')}</p>
-        )}
-      </div>
+      <CalendarDaySummary
+        day={selectedDay}
+        frequency={frequency}
+        onApply={applySelectedAction}
+        summaryId={selectionSummaryId}
+        summaryRef={selectionSummaryRef}
+      />
 
-      {/*
-        各月の role="grid" が共通で参照する、キー操作の説明。個別セルの次の操作
-        （aria-describedby、getCellDescriptionText 参照）とは別に、grid 自体へ一度だけ関連付ける。
-      */}
+      <p className="sr-only" id={selectionInstructionsId}>
+        {i18n.t('habits.calendar.selectDayDescription')}
+      </p>
       <p className="sr-only" id={KEYBOARD_INSTRUCTIONS_ID}>
         {i18n.t('habits.calendar.keyboardInstructions')}
       </p>
@@ -1487,20 +1493,11 @@ export function HabitCalendarHeatmap({
         const weekRows: HabitCalendarGridCellData[][] = weeks.map((week) =>
           week.map((cell) => {
             const disabled = isCellTapDisabled(cell, archived, todayDateKey)
-            const descriptionText = getCellDescriptionText(cell, archived, todayDateKey, isCellPeriodFull)
-            const descriptionId = descriptionText ? `habit-calendar-desc-${monthLabel}-${cell.dateKey}` : undefined
-            const isTabStop = !disabled && cell.dateKey === focusedDateKey
+            const disabledReason = getCellDisabledReason(cell, archived, todayDateKey)
+            const disabledReasonId = disabledReason ? `habit-calendar-desc-${monthLabel}-${cell.dateKey}` : undefined
+            const descriptionId = disabled ? disabledReasonId : selectionInstructionsId
+            const selected = !disabled && cell.dateKey === selectedDateKey
             const refKey = `${monthLabel}:${cell.dateKey}`
-            // disabled セルはネイティブの disabled 属性だけでフォーカス対象から除外される。
-            // disabled な button に明示的な tabIndex（0 や -1）を与えると、一部の DOM 実装
-            // （jsdom を含む）で「disabled のはずなのに .focus() が効いてしまう」挙動になる
-            // ことが実測で確認できたため、disabled セルには tabIndex 自体を渡さない。
-            let cellTabIndex: number | undefined
-            if (disabled) {
-              cellTabIndex = undefined
-            } else {
-              cellTabIndex = isTabStop ? 0 : -1
-            }
 
             return {
               content: (
@@ -1514,20 +1511,22 @@ export function HabitCalendarHeatmap({
                     monthLabel={monthLabel}
                     onFocus={handleCellFocus}
                     onKeyDown={handleCellKeyDown}
-                    onTap={enqueueTap}
+                    onSelect={selectDay}
                     refKey={refKey}
                     registerCellRef={registerCellRef}
-                    tabIndex={cellTabIndex}
+                    selected={selected}
+                    tabIndex={getCalendarCellTabIndex(disabled, cell.dateKey === focusedDateKey)}
                     weeks={weeks}
                   />
-                  {descriptionText ? (
-                    <span className="sr-only" id={descriptionId}>
-                      {descriptionText}
+                  {disabledReason ? (
+                    <span className="sr-only" id={disabledReasonId}>
+                      {disabledReason}
                     </span>
                   ) : null}
                 </>
               ),
               key: cell.dateKey,
+              selected: cell.isCurrentMonth ? selected : undefined,
             }
           })
         )

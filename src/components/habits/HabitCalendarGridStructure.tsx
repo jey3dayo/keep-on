@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 export interface HabitCalendarGridCellData {
   content: ReactNode
   key: string
+  selected?: boolean
 }
 
 interface HabitCalendarGridStructureProps {
@@ -54,7 +55,7 @@ export function HabitCalendarGridStructure({
           // biome-ignore lint/suspicious/noArrayIndexKey: stable week index
           <div className="grid grid-cols-7 gap-1" key={wi} role="row">
             {week.map((cell) => (
-              <div key={cell.key} role="gridcell">
+              <div aria-selected={cell.selected} key={cell.key} role="gridcell">
                 {cell.content}
               </div>
             ))}
