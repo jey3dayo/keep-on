@@ -26,8 +26,18 @@ check_env "CLOUDFLARE_API_TOKEN"
 check_env "CLOUDFLARE_ACCOUNT_ID"
 
 # 集計期間
-PERIOD="${1:-1h}"
+PERIOD="${1-1h}"
 WORKER_NAME="keep-on"
+if (( $# > 1 )); then
+  error "使い方: $0 [1h|6h|24h|7d]" 2
+fi
+case "$PERIOD" in
+  1h) WINDOW=3600 ;;
+  6h) WINDOW=21600 ;;
+  24h) WINDOW=86400 ;;
+  7d) WINDOW=604800 ;;
+  *) error "期間は 1h、6h、24h、7d のいずれかを指定してください" 2 ;;
+esac
 
 echo "========================================="
 echo "Cloudflare Workers メトリクス取得"
@@ -38,76 +48,76 @@ info "期間: ${PERIOD}"
 echo ""
 
 # GraphQL クエリ
-QUERY=$(cat <<EOF
-{
-  "query": "query { viewer { accounts(filter: { accountTag: \\"${CLOUDFLARE_ACCOUNT_ID}\\" }) { workersInvocationsAdaptive(filter: { scriptName: \\"${WORKER_NAME}\\" } limit: 100 orderBy: [datetime_DESC]) { dimensions { datetime } sum { requests errors } avg { cpuTime duration } quantiles { cpuTimeP50 cpuTimeP99 durationP50 durationP99 } } } } }"
-}
-EOF
-)
+QUERY=$(jq -n \
+  --arg accountTag "$CLOUDFLARE_ACCOUNT_ID" \
+  --arg scriptName "$WORKER_NAME" \
+  --argjson window "$WINDOW" \
+  --argjson until "$(date -u +%s)" \
+  --arg query 'query WorkerMetrics($accountTag: string!, $scriptName: string!, $start: Time!, $end: Time!) {
+      viewer {
+        accounts(filter: {accountTag: $accountTag}) {
+          workersInvocationsAdaptive(
+            limit: 1
+            filter: {scriptName: $scriptName, datetime_geq: $start, datetime_lt: $end}
+          ) {
+            sum {requests errors}
+            quantiles {cpuTimeP50 cpuTimeP99}
+          }
+        }
+      }
+    }' '
+  {
+    query: $query,
+    variables: {
+      accountTag: $accountTag,
+      scriptName: $scriptName,
+      start: ($until - $window | todateiso8601),
+      end: ($until | todateiso8601)
+    }
+  }')
 
 # API リクエスト
-RESPONSE=$(curl -s -X POST https://api.cloudflare.com/client/v4/graphql \
+RESPONSE=$(curl -fsS -X POST https://api.cloudflare.com/client/v4/graphql \
   -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
   -H "Content-Type: application/json" \
-  -d "$QUERY")
+  -d "$QUERY") || error "Cloudflare API へのリクエストに失敗しました"
 
 # エラーチェック
-if echo "$RESPONSE" | jq -e '.errors' > /dev/null 2>&1; then
-  error "API エラー: $(echo "$RESPONSE" | jq -r '.errors[0].message')"
-fi
+RESULT=$(jq -er '
+  if (.errors | length) > 0 then
+    error("GraphQL エラー: \(.errors[0].message)")
+  else
+    .data.viewer.accounts[0].workersInvocationsAdaptive
+  end
+  | if type != "array" or length > 1 then
+      error("集計結果の形式が不正です")
+    elif length == 0 then
+      "指定期間のデータはありません"
+    else
+      .[0].sum as $sum
+      | .[0].quantiles as $cpu
+      | if ($sum.requests | type) != "number" or ($sum.errors | type) != "number" then
+          error("リクエスト数またはエラー数を取得できませんでした")
+        elif $sum.requests == 0 then
+          "指定期間のリクエストは 0 件です"
+        else
+          "リクエスト:",
+          "  総数: \($sum.requests)",
+          "  エラー: \($sum.errors)",
+          "  エラー率: \($sum.errors * 10000 / $sum.requests | round / 100)%",
+          "",
+          "CPU Time (API 生値):",
+          "  P50: \($cpu.cpuTimeP50 // "未計測")",
+          "  P99: \($cpu.cpuTimeP99 // "未計測")"
+        end
+    end' <<< "$RESPONSE") || error "メトリクスを取得できませんでした"
 
 # 結果を整形して表示
 echo "📊 メトリクス:"
 echo ""
-
-# リクエスト数とエラー数
-TOTAL_REQUESTS=$(echo "$RESPONSE" | jq -r '.data.viewer.accounts[0].workersInvocationsAdaptive[0].sum.requests // 0')
-TOTAL_ERRORS=$(echo "$RESPONSE" | jq -r '.data.viewer.accounts[0].workersInvocationsAdaptive[0].sum.errors // 0')
-
-if [[ "$TOTAL_REQUESTS" != "null" && "$TOTAL_REQUESTS" != "0" ]]; then
-  ERROR_RATE=$(echo "scale=2; $TOTAL_ERRORS * 100 / $TOTAL_REQUESTS" | bc)
-else
-  ERROR_RATE="0"
-fi
-
-echo "リクエスト:"
-echo "  総数: ${TOTAL_REQUESTS}"
-echo "  エラー: ${TOTAL_ERRORS}"
-echo "  エラー率: ${ERROR_RATE}%"
+echo "$RESULT"
 echo ""
-
-# CPU Time
-CPU_AVG=$(echo "$RESPONSE" | jq -r '.data.viewer.accounts[0].workersInvocationsAdaptive[0].avg.cpuTime // 0')
-CPU_P50=$(echo "$RESPONSE" | jq -r '.data.viewer.accounts[0].workersInvocationsAdaptive[0].quantiles.cpuTimeP50 // 0')
-CPU_P99=$(echo "$RESPONSE" | jq -r '.data.viewer.accounts[0].workersInvocationsAdaptive[0].quantiles.cpuTimeP99 // 0')
-
-echo "CPU Time (ms):"
-echo "  平均: ${CPU_AVG}"
-echo "  P50: ${CPU_P50}"
-echo "  P99: ${CPU_P99}"
-
-# P99が警告閾値を超えているか
-if (( $(echo "$CPU_P99 > 50" | bc -l) )); then
-  warn "  ⚠ 警告: P99 CPU Time が 50ms を超えています"
-fi
-echo ""
-
-# Duration
-DURATION_AVG=$(echo "$RESPONSE" | jq -r '.data.viewer.accounts[0].workersInvocationsAdaptive[0].avg.duration // 0')
-DURATION_P50=$(echo "$RESPONSE" | jq -r '.data.viewer.accounts[0].workersInvocationsAdaptive[0].quantiles.durationP50 // 0')
-DURATION_P99=$(echo "$RESPONSE" | jq -r '.data.viewer.accounts[0].workersInvocationsAdaptive[0].quantiles.durationP99 // 0')
-
-echo "Duration (ms):"
-echo "  平均: ${DURATION_AVG}"
-echo "  P50: ${DURATION_P50}"
-echo "  P99: ${DURATION_P99}"
-
-# P99が警告閾値を超えているか
-if (( $(echo "$DURATION_P99 > 500" | bc -l) )); then
-  warn "  ⚠ 警告: P99 Duration が 500ms を超えています"
-fi
-echo ""
-
+info "CPU 時間は単位未換算です。平均・Duration の表示としきい値判定は行いません。"
 success "メトリクス取得完了"
 echo ""
 echo "詳細: https://dash.cloudflare.com/ → Workers & Pages → ${WORKER_NAME} → Metrics"
