@@ -80,15 +80,14 @@ export type PresetCategory = 'all' | 'health' | 'productivity' | 'lifestyle' | '
 export interface PresetCategoryOption {
   icon: LucideIcon
   id: PresetCategory
-  label: string
 }
 
 export const presetCategories: PresetCategoryOption[] = [
-  { icon: Sparkles, id: 'all', label: 'すべて' },
-  { icon: Heart, id: 'health', label: '健康' },
-  { icon: Coffee, id: 'lifestyle', label: '生活' },
-  { icon: BookOpen, id: 'learning', label: '学習' },
-  { icon: Target, id: 'productivity', label: '生産性' },
+  { icon: Sparkles, id: 'all' },
+  { icon: Heart, id: 'health' },
+  { icon: Coffee, id: 'lifestyle' },
+  { icon: BookOpen, id: 'learning' },
+  { icon: Target, id: 'productivity' },
 ]
 
 export interface HabitPreset {
