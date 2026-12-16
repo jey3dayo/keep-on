@@ -20,6 +20,7 @@ import {
   THEME_MODE_COOKIE_KEY,
 } from '@/constants/theme'
 import { IdentityProvider } from '@/contexts/IdentityContext'
+import i18n from '@/lib/i18n-server'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     statusBarStyle: 'black-translucent',
     title: 'KeepOn',
   },
-  description: 'シンプルな習慣トラッキングアプリ',
+  description: i18n.t('shell.metaDescription'),
   formatDetection: {
     telephone: false,
   },
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
       { sizes: '512x512', type: 'image/png', url: '/icon-512.png' },
     ],
   },
-  title: 'KeepOn - 習慣トラッキング',
+  title: i18n.t('shell.metaTitle'),
 }
 
 export const viewport: Viewport = {
@@ -107,7 +108,7 @@ export default async function RootLayout({
             className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-foreground focus:shadow focus:ring-2 focus:ring-ring focus:ring-offset-2"
             href="#main-content"
           >
-            本文へスキップ
+            {i18n.t('shell.skipToContent')}
           </a>
           <I18nProvider>
             <SyncProviderWrapper>

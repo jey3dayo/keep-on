@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next'
+import i18n from '@/lib/i18n-server'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     background_color: '#000000',
-    description: '習慣トラッキングアプリ',
+    description: i18n.t('shell.manifestDescription'),
     display: 'standalone',
     icons: [
       {
