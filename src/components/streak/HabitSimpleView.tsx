@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/basics/Button'
 import { Icon } from '@/components/basics/Icon'
 import type { OptimisticRollback } from '@/components/habits/types'
@@ -73,6 +74,7 @@ export function HabitSimpleView({
   totalDaily,
   showPageDots = true,
 }: HabitSimpleViewProps) {
+  const { t } = useTranslation()
   const [currentPage, setCurrentPage] = useState(0)
   const [drawerState, setDrawerState] = useState<{ open: boolean; habit: HabitWithProgress | null }>({
     habit: null,
@@ -272,16 +274,16 @@ export function HabitSimpleView({
         <header className="mb-6 flex w-full max-w-md items-end justify-between gap-4 px-2 text-white md:max-w-2xl xl:max-w-3xl">
           <div className="min-w-0">
             {todayLabel ? <p className="text-white/70 text-xs tracking-wide">{todayLabel}</p> : null}
-            <h2 className="font-semibold text-2xl md:text-3xl md:tracking-[-0.02em]">今日の習慣</h2>
+            <h2 className="font-semibold text-2xl md:text-3xl md:tracking-[-0.02em]">{t('dashboard.today')}</h2>
           </div>
           <p className="shrink-0 text-sm text-white/80 tabular-nums">
-            {progressActive} / {progressTotal} 完了
+            {t('dashboard.progress', { active: progressActive, total: progressTotal })}
           </p>
         </header>
         {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: ページ移動用にフォーカスするグループコンテナへキー操作を割り当てる */}
         <div
-          aria-label="習慣ページ"
-          aria-roledescription="カルーセル"
+          aria-label={t('dashboard.pages')}
+          aria-roledescription={t('dashboard.carousel')}
           className="w-full max-w-md touch-pan-y overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-0 md:max-w-2xl xl:max-w-3xl"
           onClickCapture={handleClickCapture}
           onKeyDown={handleKeyDown}
@@ -336,7 +338,7 @@ export function HabitSimpleView({
 
                   <div className="flex flex-col items-center gap-3">
                     <Button
-                      aria-label="習慣を追加"
+                      aria-label={t('habits.presetSelector.title')}
                       className="relative h-[140px] w-[140px] p-0 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-0"
                       onClick={onAddHabit}
                       scale="md"
@@ -348,7 +350,9 @@ export function HabitSimpleView({
                       </div>
                     </Button>
 
-                    <p className="text-center font-medium text-base text-white/80">習慣を追加</p>
+                    <p className="text-center font-medium text-base text-white/80">
+                      {t('habits.presetSelector.title')}
+                    </p>
                   </div>
                 </div>
               )
@@ -363,7 +367,7 @@ export function HabitSimpleView({
           <div className="mt-9 flex items-center justify-center gap-9">
             {pages.map((page) => (
               <Button
-                aria-label={`ページ ${page + 1}`}
+                aria-label={t('dashboard.page', { number: page + 1 })}
                 className={cn(
                   "relative h-2 w-2 rounded-full p-0 transition-[transform,background-color] duration-200 after:absolute after:-inset-[18px] after:content-[''] hover:bg-transparent motion-reduce:scale-100",
                   currentPage === page ? 'scale-125 bg-white' : 'bg-white/40 hover:bg-white/60'

@@ -1,6 +1,7 @@
 'use client'
 
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/basics/Button'
 import { Icon, normalizeIconName } from '@/components/basics/Icon'
 import { getProgressRingDurationMs, ProgressRing } from '@/components/streak/ProgressRing'
@@ -47,6 +48,7 @@ export function HabitCircleItem({
   onRemoveCheckin,
   ringBgColor,
 }: HabitCircleItemProps) {
+  const { t } = useTranslation()
   const IconComponent = getIconById(normalizeIconName(habit.icon)).icon
   const progressPercent = Math.min((habit.currentProgress / habit.frequency) * 100, 100)
   const [isHolding, setIsHolding] = useState(false)
@@ -141,7 +143,9 @@ export function HabitCircleItem({
   return (
     <div className="flex scale-100 starting:scale-[0.96] flex-col items-center gap-3 opacity-100 starting:opacity-0 transition-[opacity,scale] duration-200 ease-[var(--ease-out)] motion-reduce:transition-none">
       <Button
-        aria-label={isCompleted ? `${habit.name}のチェックインを取り消す` : `${habit.name}をチェックイン`}
+        aria-label={
+          isCompleted ? t('dashboard.undo', { name: habit.name }) : t('dashboard.checkin', { name: habit.name })
+        }
         className="relative h-[140px] w-[140px] p-0 transition-transform duration-160 ease-out hover:bg-transparent focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-0 motion-reduce:active:scale-100 md:h-[180px] md:w-[180px] xl:h-[200px] xl:w-[200px]"
         onClick={onCheckin}
         onContextMenu={onContextMenu}
@@ -222,7 +226,7 @@ export function HabitCircleItem({
         {habit.frequency > 1 && (
           <div className="flex items-center gap-2">
             <Button
-              aria-label="チェックインを減らす"
+              aria-label={t('dashboard.decrease')}
               // 円形の見た目(h-7 w-7 = 28px)を保つため、当たり判定は ::after のエキスパンダで
               // 44px(inset-2=8px×2) に広げる。gap-2(8px)の間に進捗表示の span があり、
               // 両ボタンのエキスパンダは span の手前で収まるため互いに重ならない
@@ -241,7 +245,7 @@ export function HabitCircleItem({
             </span>
 
             <Button
-              aria-label="チェックインを増やす"
+              aria-label={t('dashboard.increase')}
               // 円形の見た目(h-7 w-7 = 28px)を保つため、当たり判定は ::after のエキスパンダで
               // 44px(inset-2=8px×2) に広げる。−ボタンとの間には進捗表示の span(min-w-3rem)があり、
               // エキスパンダは gap-2(8px)を埋めて span の端で止まるため、−ボタンとは重ならない
