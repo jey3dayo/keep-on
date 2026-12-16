@@ -189,7 +189,17 @@
       "legendSkip": "スキップ",
       "legendMissed": "未達成",
       "legendStep": "{{step}}/{{frequency}}回",
-      "empty": "セルをタップすると、日付と回数がここに表示されます"
+      "empty": "セルをタップすると、日付と回数がここに表示されます",
+      "keyboardInstructions": "矢印キーで日付を移動します。左右は前後の日、上下は同じ曜日の前後の週です。Home キーでその週の最初の操作可能日、End キーで最後の操作可能日に移動します。Enter キーまたはスペースキーで選択した日の操作を実行します。",
+      "weekdays": {
+        "mon": "月",
+        "tue": "火",
+        "wed": "水",
+        "thu": "木",
+        "fri": "金",
+        "sat": "土",
+        "sun": "日"
+      }
     },
     "presetSelector": {
       "closeLabel": "習慣追加を閉じる",

@@ -120,7 +120,7 @@ function classifyActionErrorReason(error: SerializableHabitError): 'rejected' | 
   return error.name === 'DatabaseError' ? 'unknown' : 'rejected'
 }
 
-const WEEKDAY_LABELS = ['月', '火', '水', '木', '金', '土', '日']
+const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 const EMPTY_SKIP_DATES: string[] = []
 // runTask の catch（例外時）で操作種別ごとのエラーメッセージを選ぶための対応表。
 // ネストした三項演算子を避けるためのルックアップ。
@@ -1406,6 +1406,8 @@ export function HabitCalendarHeatmap({
     )
   }, [counts, frequency, period, selectedDateKey, skipSet, weekStartDay])
 
+  const weekdayLabels = WEEKDAY_KEYS.map((day) => i18n.t(`habits.calendar.weekdays.${day}`))
+
   return (
     <div className="space-y-6">
       {/* Legend */}
@@ -1455,9 +1457,7 @@ export function HabitCalendarHeatmap({
         （aria-describedby、getCellDescriptionText 参照）とは別に、grid 自体へ一度だけ関連付ける。
       */}
       <p className="sr-only" id={KEYBOARD_INSTRUCTIONS_ID}>
-        矢印キーで日付を移動します。左右は前後の日、上下は同じ曜日の前後の週です。Home
-        キーでその週の最初の操作可能日、End キーで最後の操作可能日に移動します。Enter
-        キーまたはスペースキーで選択した日の操作を実行します。
+        {i18n.t('habits.calendar.keyboardInstructions')}
       </p>
 
       {monthList.map((month) => {
@@ -1531,7 +1531,7 @@ export function HabitCalendarHeatmap({
             <HabitCalendarGridStructure
               keyboardInstructionsId={KEYBOARD_INSTRUCTIONS_ID}
               monthHeadingId={monthHeadingId}
-              weekdayLabels={WEEKDAY_LABELS}
+              weekdayLabels={weekdayLabels}
               weekRows={weekRows}
             />
           </div>
