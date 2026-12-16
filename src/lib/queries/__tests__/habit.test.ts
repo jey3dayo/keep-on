@@ -101,9 +101,6 @@ describe('getHabitsWithProgress', () => {
     const result = await getHabitsWithProgress('user-123', 'clerk-123', baseDate)
 
     expect(result).toEqual([])
-    // habits/checkins/skips/weekStart は1段のPromise.allで並列実行するため、
-    // habitsが空でもcheckins側のorderBy呼び出し(JOINクエリ)は発生する
-    expect(db.orderBy).toHaveBeenCalledTimes(2)
   })
 
   it('進捗とストリークを計算して返す', async () => {
@@ -111,16 +108,14 @@ describe('getHabitsWithProgress', () => {
     vi.setSystemTime(new Date(2024, 0, 20, 12, 0, 0))
 
     const db = getDb()
-    vi.mocked(db.orderBy)
-      .mockResolvedValueOnce(habits)
-      .mockResolvedValueOnce([
-        { createdAt: baseDate, date: new Date(2024, 0, 17), habitId: 'habit-daily', id: 'checkin-1' },
-        { createdAt: baseDate, date: new Date(2024, 0, 17), habitId: 'habit-weekly', id: 'checkin-5' },
-      ])
-    // スキップクエリ（3回目の where() 呼び出し）のモック
+    vi.mocked(db.orderBy).mockResolvedValueOnce(habits)
     vi.mocked(db.where)
       .mockReturnValueOnce(db as any)
-      .mockReturnValueOnce(db as any)
+      .mockResolvedValueOnce([
+        { date: '2024-01-17', habitId: 'habit-daily' },
+        { date: '2024-01-17', habitId: 'habit-weekly' },
+        { date: '2024-01-17', habitId: 'habit-weekly' },
+      ])
       .mockResolvedValueOnce([])
 
     const result = await getHabitsWithProgress('user-123', 'clerk-123', baseDate)
@@ -134,9 +129,9 @@ describe('getHabitsWithProgress', () => {
     expect(daily?.streak).toBe(1)
     expect(daily?.completionRate).toBe(100)
 
-    expect(weekly?.currentProgress).toBe(1)
+    expect(weekly?.currentProgress).toBe(2)
     expect(weekly?.streak).toBe(0)
-    expect(weekly?.completionRate).toBe(33)
+    expect(weekly?.completionRate).toBe(67)
   })
 
   it('日曜開始週でも当週のみを進捗に含める', async () => {
@@ -157,15 +152,10 @@ describe('getHabitsWithProgress', () => {
 
     const db = getDb()
     vi.mocked(getUserWeekStart).mockResolvedValueOnce('sunday')
-    vi.mocked(db.orderBy)
-      .mockResolvedValueOnce(sundayHabits)
-      .mockResolvedValueOnce([
-        { createdAt: sundayBaseDate, date: new Date(2024, 0, 8), habitId: 'habit-weekly-sun', id: 'checkin-mon' },
-      ])
-    // スキップクエリ（3回目の where() 呼び出し）のモック
+    vi.mocked(db.orderBy).mockResolvedValueOnce(sundayHabits)
     vi.mocked(db.where)
       .mockReturnValueOnce(db as any)
-      .mockReturnValueOnce(db as any)
+      .mockResolvedValueOnce([{ date: '2024-01-08', habitId: 'habit-weekly-sun' }])
       .mockResolvedValueOnce([])
 
     const result = await getHabitsWithProgress('user-123', 'clerk-123', sundayBaseDate)
@@ -191,15 +181,10 @@ describe('getHabitsWithProgress', () => {
     ]
 
     const db = getDb()
-    vi.mocked(db.orderBy)
-      .mockResolvedValueOnce(invalidHabits)
-      .mockResolvedValueOnce([
-        { createdAt: invalidDate, date: new Date(2024, 0, 20), habitId: 'habit-invalid', id: 'checkin-invalid' },
-      ])
-    // スキップクエリ（3回目の where() 呼び出し）のモック
+    vi.mocked(db.orderBy).mockResolvedValueOnce(invalidHabits)
     vi.mocked(db.where)
       .mockReturnValueOnce(db as any)
-      .mockReturnValueOnce(db as any)
+      .mockResolvedValueOnce([{ date: '2024-01-20', habitId: 'habit-invalid' }])
       .mockResolvedValueOnce([])
 
     const result = await getHabitsWithProgress('user-123', 'clerk-123', invalidDate)
