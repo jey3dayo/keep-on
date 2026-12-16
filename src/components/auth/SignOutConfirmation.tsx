@@ -1,6 +1,6 @@
 'use client'
 
-import { type MouseEvent, type ReactElement, useCallback, useEffect, useRef, useState } from 'react'
+import { type MouseEvent, type ReactElement, useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
@@ -20,55 +20,76 @@ interface SignOutConfirmationProps {
   children: ReactElement
 }
 
-interface SignOutConfirmationForUserProps extends SignOutConfirmationProps {
-  userId: string | null
+interface QueueConfirmation {
+  owner: string | null
+  state: SignOutQueueState
 }
 
-function SignOutConfirmationForUser({ children, userId }: SignOutConfirmationForUserProps) {
+export function SignOutConfirmation({ children }: SignOutConfirmationProps) {
   const { t } = useTranslation()
-  const [confirmation, setConfirmation] = useState<Exclude<SignOutQueueState, { type: 'empty' }> | null>(null)
-  const [isChecking, setIsChecking] = useState(false)
-  const isCheckingRef = useRef(false)
-  const isMounted = useRef(false)
+  const { isLoaded, userId } = useIdentity()
+  const owner = isLoaded ? userId : null
+  const [requested, setRequested] = useState(false)
+  const [confirmation, setConfirmation] = useState<QueueConfirmation | null>(null)
+
+  const finishInspection = useEffectEvent((inspectedOwner: string | null, state: SignOutQueueState) => {
+    if (!requested || inspectedOwner !== owner) {
+      return
+    }
+
+    if (state.type === 'empty' && !confirmation) {
+      signOut()
+      return
+    }
+
+    setConfirmation({ owner: inspectedOwner, state })
+  })
 
   useEffect(() => {
-    isMounted.current = true
-    return () => {
-      isMounted.current = false
+    if (!requested) {
+      return
     }
+
+    let active = true
+    inspectSignOutQueue(owner).then((state) => {
+      if (active) {
+        finishInspection(owner, state)
+      }
+    })
+
+    return () => {
+      active = false
+    }
+  }, [owner, requested])
+
+  const requestSignOut = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    setRequested(true)
   }, [])
-
-  const requestSignOut = useCallback(
-    async (event: MouseEvent<HTMLButtonElement>) => {
-      event.preventDefault()
-      if (isCheckingRef.current) {
-        return
-      }
-
-      isCheckingRef.current = true
-      setIsChecking(true)
-      const state = await inspectSignOutQueue(userId)
-      if (!isMounted.current) {
-        return
-      }
-
-      if (state.type === 'empty') {
-        signOut()
-        return
-      }
-
-      setConfirmation(state)
-      isCheckingRef.current = false
-      setIsChecking(false)
-    },
-    [userId]
-  )
 
   const handleOpenChange = useCallback((open: boolean) => {
     if (!open) {
+      setRequested(false)
       setConfirmation(null)
     }
   }, [])
+
+  const currentState = confirmation?.owner === owner ? confirmation.state : undefined
+  const isChecking = requested && !currentState
+  let description: string
+  switch (currentState?.type) {
+    case 'pending':
+      description = t('settings.account.unsent.pending', { count: currentState.count })
+      break
+    case 'unknown':
+      description = t('settings.account.unsent.unknown')
+      break
+    case 'empty':
+      description = t('settings.account.unsent.empty')
+      break
+    default:
+      description = t('settings.account.unsent.checking')
+  }
 
   return (
     <AlertDialog onOpenChange={handleOpenChange} open={confirmation !== null}>
@@ -78,28 +99,19 @@ function SignOutConfirmationForUser({ children, userId }: SignOutConfirmationFor
       <AlertDialogContent className="w-[calc(100%_-_2rem)] rounded-lg">
         <AlertDialogHeader>
           <AlertDialogTitle>{t('settings.account.unsent.title')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {confirmation?.type === 'pending'
-              ? t('settings.account.unsent.pending', { count: confirmation.count })
-              : t('settings.account.unsent.unknown')}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t('settings.account.unsent.cancel')}</AlertDialogCancel>
-          <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={signOut}>
-            {t('settings.account.unsent.discard')}
+          <AlertDialogAction
+            className="bg-destructive text-white hover:bg-destructive/90"
+            disabled={!currentState}
+            onClick={signOut}
+          >
+            {t(currentState?.type === 'empty' ? 'settings.account.signOut' : 'settings.account.unsent.discard')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  )
-}
-
-export function SignOutConfirmation({ children }: SignOutConfirmationProps) {
-  const { userId } = useIdentity()
-  return (
-    <SignOutConfirmationForUser key={userId} userId={userId}>
-      {children}
-    </SignOutConfirmationForUser>
   )
 }

@@ -1,5 +1,5 @@
 import '@/lib/i18n'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { QueuedCheckin } from '@/lib/pwa/offline-queue'
@@ -90,4 +90,61 @@ describe('AccountSettings', () => {
     expect(dialog).not.toHaveTextContent('1件')
     expect(signOutMock).not.toHaveBeenCalled()
   })
+
+  it('本人が確定しても同じ確認を保ち、本人分の件数に更新する', async () => {
+    identityMock.mockReturnValue({ isLoaded: false, userId: null })
+    queueMock.mockResolvedValue([queued('current'), queued('previous')])
+    const { rerender } = render(<AccountSettings />)
+
+    requestSignOut()
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog).toHaveTextContent('未送信の記録があるか確認できません')
+
+    identityMock.mockReturnValue({ isLoaded: true, userId: 'current' })
+    rerender(<AccountSettings />)
+
+    await waitFor(() => expect(dialog).toHaveTextContent('未送信の記録が1件'))
+    expect(screen.getByRole('alertdialog')).toBe(dialog)
+    fireEvent.click(within(dialog).getByRole('button', { name: '戻る' }))
+    expect(signOutMock).not.toHaveBeenCalled()
+  })
+
+  it('確認を開いた後にキューが空と分かっても自動サインアウトしない', async () => {
+    identityMock.mockReturnValue({ isLoaded: false, userId: null })
+    queueMock.mockResolvedValueOnce([queued('previous')]).mockResolvedValue([])
+    const { rerender } = render(<AccountSettings />)
+
+    requestSignOut()
+    const dialog = await screen.findByRole('alertdialog')
+
+    identityMock.mockReturnValue({ isLoaded: true, userId: 'current' })
+    rerender(<AccountSettings />)
+
+    expect(await within(dialog).findByRole('button', { name: 'サインアウト' })).toBeEnabled()
+    expect(signOutMock).not.toHaveBeenCalled()
+  })
+
+  it.each([[[]], [[queued('previous')]]])(
+    '古い確認結果で新しい本人の件数や操作を変更しない（%j）',
+    async (oldItems) => {
+      identityMock.mockReturnValue({ isLoaded: true, userId: 'previous' })
+      const oldInspection = Promise.withResolvers<QueuedCheckin[]>()
+      queueMock
+        .mockReturnValueOnce(oldInspection.promise)
+        .mockResolvedValue([queued('current'), queued('current'), queued('previous')])
+      const { rerender } = render(<AccountSettings />)
+
+      requestSignOut()
+      await waitFor(() => expect(queueMock).toHaveBeenCalledOnce())
+
+      identityMock.mockReturnValue({ isLoaded: true, userId: 'current' })
+      rerender(<AccountSettings />)
+
+      const dialog = await screen.findByRole('alertdialog')
+      expect(dialog).toHaveTextContent('未送信の記録が2件')
+      await act(async () => oldInspection.resolve(oldItems))
+      expect(dialog).toHaveTextContent('未送信の記録が2件')
+      expect(signOutMock).not.toHaveBeenCalled()
+    }
+  )
 })
