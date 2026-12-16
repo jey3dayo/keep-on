@@ -8,6 +8,7 @@ import { PageShell } from '@/components/PageShell'
 import { SIGN_IN_PATH } from '@/constants/auth'
 import { getHabitsCacheSnapshot } from '@/lib/cache/habit-cache'
 import { withDbRetry } from '@/lib/db-retry'
+import i18n from '@/lib/i18n-server'
 import {
   createRequestMeta,
   formatError,
@@ -26,14 +27,13 @@ import { formatDateLabel, parseDateKey } from '@/lib/utils/date'
 import type { HabitWithProgress } from '@/types/habit'
 
 export const metadata: Metadata = {
-  description:
-    'あなたの習慣を一元管理。新しい習慣の作成、既存の習慣の編集・削除、カテゴリ別の整理、絵文字やカラーのカスタマイズができます。',
+  description: i18n.t('habits.list.metaDescription'),
   openGraph: {
-    description: '習慣の作成、編集、管理を簡単に',
-    title: '習慣管理 - KeepOn',
+    description: i18n.t('habits.list.shareDescription'),
+    title: i18n.t('habits.list.shareTitle'),
     type: 'website',
   },
-  title: '習慣 - KeepOn',
+  title: i18n.t('habits.list.metaTitle'),
 }
 
 type ArchivedHabit = Awaited<ReturnType<typeof getArchivedHabits>>[number]
@@ -128,11 +128,11 @@ export default async function HabitsPage() {
   return (
     <PageShell>
       <div className="flex items-center justify-between">
-        <p className="text-muted-foreground text-sm">あなたの習慣を管理しましょう</p>
+        <p className="text-muted-foreground text-sm">{i18n.t('habits.list.intro')}</p>
         <Button asChild size="lg" variant="default">
           <Link href="/habits/new?step=preset">
             <Icon className="mr-2" name="plus" size={20} />
-            新しい習慣
+            {i18n.t('habits.table.createCta')}
           </Link>
         </Button>
       </div>

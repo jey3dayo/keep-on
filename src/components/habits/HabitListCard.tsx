@@ -2,6 +2,7 @@
 
 import type { CSSProperties, KeyboardEvent, ReactNode, PointerEvent as ReactPointerEvent } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button, CheckInButton } from '@/components/basics/Button'
 import { Icon, normalizeIconName } from '@/components/basics/Icon'
 import { DEFAULT_HABIT_COLOR } from '@/constants/habit'
@@ -29,6 +30,7 @@ export function HabitListCard({
   onRemove,
   onLongPressOrContextMenu,
 }: HabitListCardProps) {
+  const { t } = useTranslation()
   const colorData = getColorById(habit.color ?? DEFAULT_HABIT_COLOR)
   const periodData = getPeriodById(habit.period)
   const IconComponent = getIconById(normalizeIconName(habit.icon)).icon
@@ -143,7 +145,7 @@ export function HabitListCard({
 
   return (
     <div
-      aria-label={`${habit.name}のメニューを開く`}
+      aria-label={t('habits.list.menu', { name: habit.name })}
       className={cn(
         'group relative cursor-pointer rounded-2xl border border-border/60 bg-card/95 p-4 pr-12 shadow-sm transition-[border-color,box-shadow,opacity] duration-200 hover:border-border/80 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none'
       )}
@@ -163,7 +165,7 @@ export function HabitListCard({
     >
       <Button
         aria-haspopup="dialog"
-        aria-label={`${habit.name}の操作を開く`}
+        aria-label={t('habits.list.actions', { name: habit.name })}
         // 見た目(h-8 w-8 = 32px)は変えず、既に absolute 配置のため ::after の
         // エキスパンダで当たり判定だけ 44px(inset-1.5=6px×2) に広げる（relative は不要）
         className="absolute top-3 right-3 h-8 w-8 rounded-full text-muted-foreground after:absolute after:-inset-1.5 after:content-[''] hover:text-foreground"
@@ -177,7 +179,9 @@ export function HabitListCard({
       </Button>
       <div className="flex items-center gap-4">
         <CheckInButton
-          aria-label={completed ? `${habit.name}のチェックインを取り消す` : `${habit.name}をチェックイン`}
+          aria-label={
+            completed ? t('habits.list.undo', { name: habit.name }) : t('habits.list.checkin', { name: habit.name })
+          }
           aria-pressed={completed}
           completed={completed}
           disabled={isArchived}
@@ -230,7 +234,7 @@ export function HabitListCard({
               // 44px の −/＋ ボタンが誤タップで隣接し増減を取り違えないよう gap-2(8px) を確保
               <div className="flex items-center gap-2">
                 <Button
-                  aria-label="チェックインを1つ減らす"
+                  aria-label={t('habits.list.decrease')}
                   className="h-11 w-11 rounded-full border border-border/70 bg-background/95 p-0 text-foreground shadow-sm transition-[color,background-color,transform] duration-160 ease-out hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 active:scale-95 disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100"
                   disabled={isArchived || habit.currentProgress <= 0}
                   onClick={handleRemove}
@@ -241,7 +245,7 @@ export function HabitListCard({
                   <Icon className="h-4 w-4" name="minus" />
                 </Button>
                 <Button
-                  aria-label="チェックインを1つ増やす"
+                  aria-label={t('habits.list.increase')}
                   className="h-11 w-11 rounded-full border border-border/70 bg-background/95 p-0 text-foreground shadow-sm transition-[color,background-color,transform] duration-160 ease-out hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 active:scale-95 disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100"
                   disabled={isArchived || habit.currentProgress >= habit.frequency}
                   onClick={handleAdd}
@@ -266,7 +270,7 @@ export function HabitListCard({
               {habit.streak}
             </span>
           </div>
-          <span className="text-muted-foreground text-xs">日連続</span>
+          <span className="text-muted-foreground text-xs">{t('habits.list.streakUnit')}</span>
         </div>
       </div>
     </div>
