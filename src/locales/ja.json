@@ -178,6 +178,13 @@
       "title": "習慣を追加",
       "customNamePlaceholder": "習慣の名前を入力...",
       "orPreset": "またはプリセットから選ぶ",
+      "category": {
+        "all": "すべて",
+        "health": "健康",
+        "lifestyle": "生活",
+        "learning": "学習",
+        "productivity": "生産性"
+      },
       "categoryLabel": "{{label}}カテゴリを表示",
       "empty": "プリセットが見つかりません"
     },
