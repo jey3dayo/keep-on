@@ -2,42 +2,61 @@ import { useMemo } from 'react'
 import type { HabitWithProgress } from '@/types/habit'
 
 interface DashboardStats {
+  completedDaily: number
   completedHabitIds: Set<string>
+  dailyGoals: number
+  monthlyRemaining: number
   todayActive: number
   totalDaily: number
   totalStreak: number
+  weeklyRemaining: number
 }
 
 export function useDashboardStats(habits: HabitWithProgress[]): DashboardStats {
   return useMemo(() => {
-    const completedIds = new Set<string>()
-    let dailyTotal = 0
-    let dailyActive = 0
-    let streakTotal = 0
+    const completedHabitIds = new Set<string>()
+    let completedDaily = 0
+    let dailyGoals = 0
+    let monthlyRemaining = 0
+    let todayActive = 0
+    let totalDaily = 0
+    let totalStreak = 0
+    let weeklyRemaining = 0
 
     for (const habit of habits) {
       const isCompleted = habit.currentProgress >= habit.frequency
       if (isCompleted) {
-        completedIds.add(habit.id)
+        completedHabitIds.add(habit.id)
       }
 
-      if (habit.period === 'daily') {
-        dailyTotal += 1
-        // 進行中の習慣をカウント（少しでも進捗がある習慣）
-        const hasProgress = habit.currentProgress > 0
-        if (hasProgress) {
-          dailyActive += 1
-        }
+      const isDaily = habit.period === 'daily'
+      totalDaily += Number(isDaily)
+      todayActive += Number(isDaily && habit.currentProgress > 0)
+      totalStreak += habit.streak
+
+      if (habit.archived || habit.frequency <= 0) {
+        continue
       }
 
-      streakTotal += habit.streak
+      if (isDaily) {
+        dailyGoals += Number(!habit.skippedToday)
+        completedDaily += Number(!habit.skippedToday && isCompleted)
+      } else if (habit.period === 'weekly') {
+        weeklyRemaining += Math.max(0, habit.frequency - habit.currentProgress)
+      } else {
+        monthlyRemaining += Math.max(0, habit.frequency - habit.currentProgress)
+      }
     }
 
     return {
-      completedHabitIds: completedIds,
-      todayActive: dailyActive,
-      totalDaily: dailyTotal,
-      totalStreak: streakTotal,
+      completedDaily,
+      completedHabitIds,
+      dailyGoals,
+      monthlyRemaining,
+      todayActive,
+      totalDaily,
+      totalStreak,
+      weeklyRemaining,
     }
   }, [habits])
 }

@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect } from 'react'
 import { HabitSimpleView } from './HabitSimpleView'
 import type { DashboardViewProps } from './types'
-import { useDashboardContent } from './useDashboardContent'
 
 export function StreakDashboard({
   habits,
@@ -16,7 +16,10 @@ export function StreakDashboard({
   onUnSkip,
   todayLabel,
 }: DashboardViewProps) {
-  const { completedHabitIds, handleAddHabit, todayActive, totalDaily } = useDashboardContent(habits)
+  const router = useRouter()
+  const handleAddHabit = useCallback(() => {
+    router.push('/habits/new?step=preset')
+  }, [router])
 
   useEffect(() => {
     const root = document.documentElement
@@ -41,7 +44,6 @@ export function StreakDashboard({
   return (
     <HabitSimpleView
       backgroundColor="var(--primary)"
-      completedHabitIds={completedHabitIds}
       habits={habits}
       onAddCheckin={onAddCheckin}
       onAddHabit={handleAddHabit}
@@ -51,9 +53,7 @@ export function StreakDashboard({
       onResetOptimistic={onResetOptimistic}
       onSkip={onSkip}
       onUnSkip={onUnSkip}
-      todayActive={todayActive}
       todayLabel={todayLabel}
-      totalDaily={totalDaily}
     />
   )
 }
