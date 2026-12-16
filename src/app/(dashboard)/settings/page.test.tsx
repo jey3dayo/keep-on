@@ -1,6 +1,7 @@
 import '@/lib/i18n'
-import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { IdentityProvider } from '@/contexts/IdentityContext'
 import { syncUser } from '@/lib/user'
 import type { User } from '@/types/user'
 import SettingsPage from './page'
@@ -50,6 +51,11 @@ describe('SettingsPage', () => {
     cookiesMock.mockResolvedValue({ get: () => undefined })
   })
 
+  afterEach(() => {
+    localStorage.removeItem('ko_identity')
+    vi.unstubAllGlobals()
+  })
+
   it('未認証の場合はサインインページへリダイレクトする', async () => {
     vi.mocked(syncUser).mockResolvedValue(null)
 
@@ -61,7 +67,13 @@ describe('SettingsPage', () => {
   it('user.dayStartHour を DayStartHourSettings の初期値として渡す', async () => {
     vi.mocked(syncUser).mockResolvedValue(buildUser(26))
 
-    render(await SettingsPage())
+    const meResponse = Promise.resolve(Response.json({ userId: 'user-1' }))
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(meResponse))
+    const page = await SettingsPage()
+    await act(async () => {
+      render(<IdentityProvider>{page}</IdentityProvider>)
+      await meResponse
+    })
 
     expect(screen.getByTestId('day-start-hour-settings')).toHaveTextContent('26')
   })

@@ -4,13 +4,13 @@ import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+import { SignOutConfirmation } from '@/components/auth/SignOutConfirmation'
 import { ThemeToggle } from '@/components/basics/ThemeToggle'
 import { LogoMark } from '@/components/LogoMark'
 import { SyncIndicator } from '@/components/SyncIndicator'
 import { SidebarTrigger } from '@/components/sidebar/Sidebar'
 import { Separator } from '@/components/ui/separator'
 import { getPageTitleKey } from '@/constants/navigation'
-import { signOut } from '@/lib/auth/sign-out'
 
 export function SiteHeader() {
   const { t } = useTranslation()
@@ -38,14 +38,15 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <SyncIndicator />
           <ThemeToggle buttonClassName="min-h-11 min-w-11 max-md:hidden" buttonVariant="ghost" />
-          <button
-            aria-label={t('settings.account.signOut')}
-            className="icon-button flex min-h-11 min-w-11 items-center justify-center text-foreground/80 hover:text-foreground max-md:hidden"
-            onClick={signOut}
-            type="button"
-          >
-            <LogOut aria-hidden="true" className="size-4" />
-          </button>
+          <SignOutConfirmation>
+            <button
+              aria-label={t('settings.account.signOut')}
+              className="icon-button flex min-h-11 min-w-11 items-center justify-center text-foreground/80 hover:text-foreground max-md:hidden"
+              type="button"
+            >
+              <LogOut aria-hidden="true" className="size-4" />
+            </button>
+          </SignOutConfirmation>
         </div>
       </div>
     </header>
