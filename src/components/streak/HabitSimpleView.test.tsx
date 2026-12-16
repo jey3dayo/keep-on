@@ -29,15 +29,7 @@ const createHabit = (index: number): HabitWithProgress => ({
 
 const renderHabitSimpleView = (habitCount: number) => {
   const habits = Array.from({ length: habitCount }, (_, index) => createHabit(index + 1))
-  return render(
-    <HabitSimpleView
-      completedHabitIds={new Set()}
-      habits={habits}
-      onAddHabit={vi.fn()}
-      todayActive={0}
-      totalDaily={habitCount}
-    />
-  )
+  return render(<HabitSimpleView habits={habits} onAddHabit={vi.fn()} />)
 }
 
 const getPageForHabit = (habitName: string): HTMLElement => {
@@ -88,5 +80,43 @@ describe('HabitSimpleView のページキーボード操作', () => {
     const container = screen.getByRole('group', { name: '習慣ページ' })
 
     expect(container).not.toHaveAttribute('tabindex')
+  })
+})
+
+describe('HabitSimpleView の達成状況', () => {
+  it('8回の目標は途中では未達成で、8回目の反映後に達成として数える', () => {
+    const habit = { ...createHabit(1), currentProgress: 1, frequency: 8 }
+    const onAddHabit = vi.fn()
+    const { rerender } = render(<HabitSimpleView habits={[habit]} onAddHabit={onAddHabit} />)
+
+    expect(screen.getByText('0 / 1 件達成')).toBeInTheDocument()
+
+    rerender(<HabitSimpleView habits={[{ ...habit, currentProgress: 8 }]} onAddHabit={onAddHabit} />)
+
+    expect(screen.getByText('1 / 1 件達成')).toBeInTheDocument()
+
+    rerender(<HabitSimpleView habits={[habit]} onAddHabit={onAddHabit} />)
+
+    expect(screen.getByText('0 / 1 件達成')).toBeInTheDocument()
+  })
+
+  it('日次目標がなければ週と月の残り回数を分けて表示する', () => {
+    const weekly: HabitWithProgress = { ...createHabit(1), currentProgress: 2, frequency: 3, period: 'weekly' }
+    const monthly: HabitWithProgress = { ...createHabit(2), currentProgress: 1, frequency: 4, period: 'monthly' }
+    render(<HabitSimpleView habits={[weekly, monthly]} onAddHabit={vi.fn()} />)
+
+    expect(screen.getByText('今週あと1回')).toBeInTheDocument()
+    expect(screen.getByText('今月あと3回')).toBeInTheDocument()
+    expect(screen.queryByText(/件達成/)).not.toBeInTheDocument()
+  })
+
+  it('休み・アーカイブ・目標にできない0回は達成数や対象数に含めない', () => {
+    const skipped = { ...createHabit(1), currentProgress: 1, skippedToday: true }
+    const archived = { ...createHabit(2), archived: true, currentProgress: 1 }
+    const zeroTarget = { ...createHabit(3), currentProgress: 1, frequency: 0 }
+    render(<HabitSimpleView habits={[skipped, archived, zeroTarget]} onAddHabit={vi.fn()} />)
+
+    expect(screen.getByText('今日の目標なし')).toBeInTheDocument()
+    expect(screen.queryByText(/件達成/)).not.toBeInTheDocument()
   })
 })

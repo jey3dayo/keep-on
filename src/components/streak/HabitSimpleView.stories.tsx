@@ -101,11 +101,8 @@ const habits = [
   }),
 ]
 
-const completedHabitIds = new Set(habits.filter((habit) => habit.currentProgress >= habit.frequency).map((h) => h.id))
-
 export const Default: Story = {
   args: {
-    completedHabitIds,
     habits,
     onAddCheckin: (habitId) => {
       storybookToast.info('チェックイン追加', `habitId: ${habitId}`)
@@ -118,15 +115,12 @@ export const Default: Story = {
       storybookToast.info('チェックイン取り消し', `habitId: ${habitId}`)
       return Promise.resolve()
     },
-    todayActive: habits.filter((habit) => habit.period === 'daily' && habit.currentProgress > 0).length,
-    totalDaily: habits.filter((habit) => habit.period === 'daily').length,
   },
 }
 
 export const CustomBackground: Story = {
   args: {
     backgroundColor: 'var(--blue-9)',
-    completedHabitIds: new Set([habits[1]?.id, habits[3]?.id].filter(Boolean)),
     habits: habits.slice(0, 4),
     onAddCheckin: (habitId) => {
       storybookToast.info('チェックイン追加', `habitId: ${habitId}`)
@@ -139,8 +133,6 @@ export const CustomBackground: Story = {
       storybookToast.info('チェックイン取り消し', `habitId: ${habitId}`)
       return Promise.resolve()
     },
-    todayActive: habits.slice(0, 4).filter((habit) => habit.period === 'daily' && habit.currentProgress > 0).length,
-    totalDaily: habits.slice(0, 4).filter((habit) => habit.period === 'daily').length,
   },
 }
 

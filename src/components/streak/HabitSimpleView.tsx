@@ -16,6 +16,7 @@ import {
   LONG_PRESS_MOVE_THRESHOLD_PX,
   PROGRESS_RING_MAX_DURATION_MS,
 } from '@/constants/interaction'
+import { useDashboardStats } from '@/hooks/use-dashboard-stats'
 import { usePageSwipe } from '@/hooks/usePageSwipe'
 import { cn } from '@/lib/utils'
 import type { HabitWithProgress } from '@/types/habit'
@@ -41,7 +42,6 @@ const HabitActionDrawer = dynamic(
 
 interface HabitSimpleViewProps {
   backgroundColor?: string
-  completedHabitIds: Set<string>
   habits: HabitWithProgress[]
   onAddCheckin?: (habitId: string) => Promise<void>
   onAddHabit: () => void
@@ -52,14 +52,11 @@ interface HabitSimpleViewProps {
   onSkip?: (habitId: string) => Promise<void>
   onUnSkip?: (habitId: string) => Promise<void>
   showPageDots?: boolean
-  todayActive: number
   todayLabel?: string
-  totalDaily: number
 }
 
 export function HabitSimpleView({
   habits,
-  completedHabitIds,
   onAddCheckin,
   onRemoveCheckin,
   onAddHabit,
@@ -69,12 +66,11 @@ export function HabitSimpleView({
   onSkip,
   onUnSkip,
   backgroundColor,
-  todayActive,
   todayLabel,
-  totalDaily,
   showPageDots = true,
 }: HabitSimpleViewProps) {
   const { t } = useTranslation()
+  const { completedDaily, completedHabitIds, dailyGoals, monthlyRemaining, weeklyRemaining } = useDashboardStats(habits)
   const [currentPage, setCurrentPage] = useState(0)
   const [drawerState, setDrawerState] = useState<{ open: boolean; habit: HabitWithProgress | null }>({
     habit: null,
@@ -137,8 +133,6 @@ export function HabitSimpleView({
   }, [currentHabits])
 
   const bgColor = backgroundColor ?? fallbackBgColor
-  const progressActive = todayActive
-  const progressTotal = totalDaily
 
   const ringBgColor = RING_BACKGROUND_COLOR
   const {
@@ -276,9 +270,18 @@ export function HabitSimpleView({
             {todayLabel ? <p className="text-white/70 text-xs tracking-wide">{todayLabel}</p> : null}
             <h2 className="font-semibold text-2xl md:text-3xl md:tracking-[-0.02em]">{t('dashboard.today')}</h2>
           </div>
-          <p className="shrink-0 text-sm text-white/80 tabular-nums">
-            {t('dashboard.progress', { active: progressActive, total: progressTotal })}
-          </p>
+          <div className="text-right text-sm text-white/80 tabular-nums">
+            {dailyGoals > 0 ? <p>{t('dashboard.progress', { completed: completedDaily, total: dailyGoals })}</p> : null}
+            {dailyGoals === 0 && weeklyRemaining > 0 ? (
+              <p>{t('dashboard.weeklyRemaining', { count: weeklyRemaining })}</p>
+            ) : null}
+            {dailyGoals === 0 && monthlyRemaining > 0 ? (
+              <p>{t('dashboard.monthlyRemaining', { count: monthlyRemaining })}</p>
+            ) : null}
+            {dailyGoals === 0 && weeklyRemaining === 0 && monthlyRemaining === 0 ? (
+              <p>{t('dashboard.noGoalsDue')}</p>
+            ) : null}
+          </div>
         </header>
         {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: ページ移動用にフォーカスするグループコンテナへキー操作を割り当てる */}
         <div
