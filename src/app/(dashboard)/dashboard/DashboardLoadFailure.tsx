@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useTransition } from 'react'
+import { useCallback, useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/basics/Button'
 import { PageShell } from '@/components/PageShell'
@@ -15,15 +15,15 @@ export function DashboardLoadFailure({ previousDateLabel }: DashboardLoadFailure
   const router = useRouter()
   const [pending, startTransition] = useTransition()
 
-  function retry() {
+  const retry = useCallback(() => {
     startTransition(() => router.refresh())
-  }
+  }, [router])
 
   return (
     <PageShell className="items-center justify-center text-center" gap="gap-4">
       <div className="space-y-1" role="status">
         <h2 className="font-semibold text-foreground text-lg">{t('dashboard.loadFailure.title')}</h2>
-        {previousDateLabel && (
+        {previousDateLabel !== undefined && (
           <p className="text-muted-foreground text-sm">
             {t('dashboard.loadFailure.previousDate', { date: previousDateLabel })}
           </p>

@@ -56,7 +56,7 @@ vi.mock('./DashboardWrapper', () => ({
   ),
 }))
 
-const habit: HabitWithProgress = {
+const cachedHabit: HabitWithProgress = {
   archived: false,
   archivedAt: null,
   color: 'blue',
@@ -87,7 +87,7 @@ afterEach(() => {
 it('日本時間の開始時刻をまたいだ前日キャッシュで、今日の操作と進捗を表示しない', async () => {
   vi.mocked(getHabitsCacheSnapshot).mockResolvedValue({
     dateKey: '2026-12-16',
-    habits: [habit],
+    habits: [cachedHabit],
     timestamp: Date.parse('2026-12-16T18:59:55Z'),
   })
   const html = renderToStaticMarkup(await DashboardPage())
@@ -102,7 +102,7 @@ it('日本時間の開始時刻をまたいだ前日キャッシュで、今日�
 it('日本時間の開始時刻に合う当日キャッシュはそのまま今日の記録に使う', async () => {
   vi.mocked(getHabitsCacheSnapshot).mockResolvedValue({
     dateKey: '2026-12-17',
-    habits: [habit],
+    habits: [cachedHabit],
     timestamp: Date.parse('2026-12-16T19:00:20Z'),
   })
   const html = renderToStaticMarkup(await DashboardPage())
