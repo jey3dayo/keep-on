@@ -248,6 +248,8 @@
       "streak": "総ストリーク",
       "days": "日",
       "emptyArchived": "アーカイブ済みの習慣はありません",
+      "archiveUnavailable": "アーカイブ済みの習慣を取得できませんでした",
+      "archiveWaitingForSync": "記録を反映中…",
       "emptyActive": "アクティブな習慣がありません",
       "filter": "期間で絞り込む",
       "all": "すべて",

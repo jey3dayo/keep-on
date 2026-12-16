@@ -4,7 +4,7 @@ import { Calendar } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { type KeyboardEvent, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AddHabitButton } from '@/components/basics/Button'
+import { AddHabitButton, Button } from '@/components/basics/Button'
 import { DashboardStatsCard } from '@/components/dashboard/DashboardStatsCard'
 import type { OptimisticRollback } from '@/components/habits/types'
 import { PERIOD_DISPLAY_NAME } from '@/constants/habit'
@@ -22,6 +22,7 @@ const HabitActionDrawer = dynamic(
 )
 
 interface HabitListViewProps {
+  archiveRetry?: { pending: boolean; run: () => void; syncing: boolean }
   completedHabitIds: Set<string>
   filteredHabits: HabitWithProgress[]
   habits: HabitWithProgress[]
@@ -42,6 +43,7 @@ interface HabitListViewProps {
 }
 
 export function HabitListView({
+  archiveRetry,
   habits,
   filteredHabits,
   completedHabitIds,
@@ -61,6 +63,7 @@ export function HabitListView({
   totalStreak,
 }: HabitListViewProps) {
   const { t } = useTranslation()
+  const visibleArchiveRetry = periodFilter === 'archived' ? archiveRetry : undefined
   const [drawerState, setDrawerState] = useState<{ open: boolean; habit: HabitWithProgress | null }>({
     habit: null,
     open: false,
@@ -149,8 +152,26 @@ export function HabitListView({
         <PeriodSegmentedControl onChange={onPeriodChange} value={periodFilter} />
 
         <div className="space-y-3">
-          {sourceHabitCount > 0 && <p className="px-1 text-muted-foreground text-xs tabular-nums">{countCaption}</p>}
-          {filteredHabits.length === 0 ? (
+          {visibleArchiveRetry !== undefined && (
+            <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/60 p-6 text-center">
+              <p className="font-semibold text-foreground" role="status">
+                {t('habits.list.archiveUnavailable')}
+              </p>
+              <Button
+                aria-busy={visibleArchiveRetry.pending}
+                disabled={visibleArchiveRetry.pending || visibleArchiveRetry.syncing}
+                onClick={visibleArchiveRetry.run}
+                type="button"
+                variant="outline"
+              >
+                {visibleArchiveRetry.syncing ? t('habits.list.archiveWaitingForSync') : t('recovery.retry')}
+              </Button>
+            </div>
+          )}
+          {!visibleArchiveRetry && sourceHabitCount > 0 && (
+            <p className="px-1 text-muted-foreground text-xs tabular-nums">{countCaption}</p>
+          )}
+          {filteredHabits.length === 0 && !visibleArchiveRetry ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-border/70 bg-card/80 shadow-sm">
                 <Calendar className="h-8 w-8 text-muted-foreground" />

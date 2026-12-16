@@ -1,9 +1,10 @@
 'use client'
 
-import { createContext, useContext, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useRef, useState } from 'react'
 
 interface SyncContextValue {
   endSync: (id: string) => void
+  hasPendingSync: () => boolean
   isSyncing: boolean
   pendingCount: number
   startSync: (id: string) => void
@@ -43,9 +44,14 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
     setPendingCount(total)
   }
 
+  const hasPendingSync = useCallback(() => pendingCountsRef.current.size > 0, [])
   const isSyncing = pendingCount > 0
 
-  return <SyncContext.Provider value={{ endSync, isSyncing, pendingCount, startSync }}>{children}</SyncContext.Provider>
+  return (
+    <SyncContext.Provider value={{ endSync, hasPendingSync, isSyncing, pendingCount, startSync }}>
+      {children}
+    </SyncContext.Provider>
+  )
 }
 
 export function useSyncContext() {

@@ -107,21 +107,21 @@ export default async function HabitsPage() {
     throw activeHabitsResult.reason
   }
 
-  let archivedHabits: ArchivedHabit[] = []
+  let archivedHabits: ArchivedHabit[] | null = null
   if (archivedHabitsResult.status === 'fulfilled') {
     archivedHabits = archivedHabitsResult.value
   } else if (isTimeoutError(archivedHabitsResult.reason) || isDatabaseError(archivedHabitsResult.reason)) {
-    logWarn('habits.archived:skip', { ...requestMeta, error: formatError(archivedHabitsResult.reason) })
+    logWarn('habits.archived:unavailable', { ...requestMeta, error: formatError(archivedHabitsResult.reason) })
   } else {
     throw archivedHabitsResult.reason
   }
 
-  const allHabits = [...activeHabits, ...archivedHabits.map(toArchivedHabit)]
+  const allHabits = [...activeHabits, ...(archivedHabits ?? []).map(toArchivedHabit)]
 
   logInfo('request.habits:end', {
     ...requestMeta,
     active: activeHabits.length,
-    archived: archivedHabits.length,
+    archived: archivedHabits?.length ?? null,
     habits: allHabits.length,
   })
 
@@ -136,7 +136,7 @@ export default async function HabitsPage() {
           </Link>
         </Button>
       </div>
-      <HabitsListClient habits={allHabits} todayLabel={todayLabel} />
+      <HabitsListClient archivedUnavailable={archivedHabits === null} habits={allHabits} todayLabel={todayLabel} />
     </PageShell>
   )
 }
