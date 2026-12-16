@@ -55,6 +55,34 @@ interface HabitSimpleViewProps {
   todayLabel?: string
 }
 
+interface DashboardGoalSummaryProps {
+  completedDaily: number
+  dailyGoals: number
+  monthlyRemaining: number
+  weeklyRemaining: number
+}
+
+function DashboardGoalSummary({
+  completedDaily,
+  dailyGoals,
+  monthlyRemaining,
+  weeklyRemaining,
+}: DashboardGoalSummaryProps) {
+  const { t } = useTranslation()
+  return (
+    <div className="text-right text-sm text-white/80 tabular-nums">
+      {dailyGoals > 0 ? <p>{t('dashboard.progress', { completed: completedDaily, total: dailyGoals })}</p> : null}
+      {dailyGoals === 0 && weeklyRemaining > 0 ? (
+        <p>{t('dashboard.weeklyRemaining', { count: weeklyRemaining })}</p>
+      ) : null}
+      {dailyGoals === 0 && monthlyRemaining > 0 ? (
+        <p>{t('dashboard.monthlyRemaining', { count: monthlyRemaining })}</p>
+      ) : null}
+      {dailyGoals === 0 && weeklyRemaining === 0 && monthlyRemaining === 0 ? <p>{t('dashboard.noGoalsDue')}</p> : null}
+    </div>
+  )
+}
+
 export function HabitSimpleView({
   habits,
   onAddCheckin,
@@ -270,18 +298,12 @@ export function HabitSimpleView({
             {todayLabel ? <p className="text-white/70 text-xs tracking-wide">{todayLabel}</p> : null}
             <h2 className="font-semibold text-2xl md:text-3xl md:tracking-[-0.02em]">{t('dashboard.today')}</h2>
           </div>
-          <div className="text-right text-sm text-white/80 tabular-nums">
-            {dailyGoals > 0 ? <p>{t('dashboard.progress', { completed: completedDaily, total: dailyGoals })}</p> : null}
-            {dailyGoals === 0 && weeklyRemaining > 0 ? (
-              <p>{t('dashboard.weeklyRemaining', { count: weeklyRemaining })}</p>
-            ) : null}
-            {dailyGoals === 0 && monthlyRemaining > 0 ? (
-              <p>{t('dashboard.monthlyRemaining', { count: monthlyRemaining })}</p>
-            ) : null}
-            {dailyGoals === 0 && weeklyRemaining === 0 && monthlyRemaining === 0 ? (
-              <p>{t('dashboard.noGoalsDue')}</p>
-            ) : null}
-          </div>
+          <DashboardGoalSummary
+            completedDaily={completedDaily}
+            dailyGoals={dailyGoals}
+            monthlyRemaining={monthlyRemaining}
+            weeklyRemaining={weeklyRemaining}
+          />
         </header>
         {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: ページ移動用にフォーカスするグループコンテナへキー操作を割り当てる */}
         <div
