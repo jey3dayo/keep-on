@@ -23,6 +23,10 @@ vi.mock('next/headers', () => ({
   cookies: cookiesMock,
 }))
 
+vi.mock('@/app/actions/settings/updateWeekStart', () => ({
+  updateWeekStartAction: vi.fn(),
+}))
+
 vi.mock('@/lib/user', () => ({
   syncUser: vi.fn(),
 }))
@@ -53,6 +57,7 @@ describe('SettingsPage', () => {
 
   afterEach(() => {
     localStorage.removeItem('ko_identity')
+    localStorage.removeItem('week-start')
     vi.unstubAllGlobals()
   })
 
@@ -77,4 +82,25 @@ describe('SettingsPage', () => {
 
     expect(screen.getByTestId('day-start-hour-settings')).toHaveTextContent('26')
   })
+
+  it.each([undefined, 'monday'])(
+    '端末に週頭の設定がなくても、古い設定があってもサーバーの値を使う (%s)',
+    async (stored) => {
+      if (stored) {
+        localStorage.setItem('week-start', stored)
+      }
+      vi.mocked(syncUser).mockResolvedValue({ ...buildUser(26), weekStart: 'sunday' })
+
+      const meResponse = Promise.resolve(Response.json({ userId: 'user-1' }))
+      vi.stubGlobal('fetch', vi.fn().mockReturnValue(meResponse))
+      const page = await SettingsPage()
+      await act(async () => {
+        render(<IdentityProvider>{page}</IdentityProvider>)
+        await meResponse
+      })
+
+      expect(screen.getByRole('radio', { name: /日曜日/ })).toBeChecked()
+      expect(screen.getByRole('radio', { name: /月曜日/ })).not.toBeChecked()
+    }
+  )
 })

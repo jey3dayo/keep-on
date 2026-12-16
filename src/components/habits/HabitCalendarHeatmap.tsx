@@ -121,7 +121,7 @@ function classifyActionErrorReason(error: SerializableHabitError): 'rejected' | 
   return error.name === 'DatabaseError' ? 'unknown' : 'rejected'
 }
 
-const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
+const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
 const EMPTY_SKIP_DATES: string[] = []
 // runTask の catch（例外時）で操作種別ごとのエラーメッセージを選ぶための対応表。
 // ネストした三項演算子を避けるためのルックアップ。
@@ -508,15 +508,14 @@ function buildMonthGrid(
   month: Date,
   checkinCounts: Map<string, number>,
   skipSet: Set<string>,
-  today: Date
+  today: Date,
+  weekStartDay: WeekStartDay
 ): DayCell[][] {
   const start = startOfMonth(month)
   const end = endOfMonth(month)
   const days = eachDayOfInterval({ end, start })
 
-  // 月曜始まり: 0=Mon, 1=Tue, ..., 6=Sun
-  const startWeekday = (getDay(start) + 6) % 7 // 0=Mon
-  const prefixCount = startWeekday
+  const prefixCount = (getDay(start) - weekStartDay + 7) % 7
 
   const cells: DayCell[] = []
 
@@ -984,7 +983,7 @@ export function HabitCalendarHeatmap({
   const [focusedDateKeyByMonth, setFocusedDateKeyByMonth] = useState<Record<string, string | null>>(() => {
     const map: Record<string, string | null> = {}
     monthList.forEach((month, index) => {
-      const weeks = buildMonthGrid(month, confirmedCountsRef.current, confirmedSkipRef.current, today)
+      const weeks = buildMonthGrid(month, confirmedCountsRef.current, confirmedSkipRef.current, today, weekStartDay)
       map[monthLabels[index]] = computeInitialFocusDateKey(weeks, index === 0, todayDateKey, archived)
     })
     return map
@@ -1030,7 +1029,7 @@ export function HabitCalendarHeatmap({
       const next: Record<string, string | null> = {}
       monthList.forEach((month, index) => {
         const monthLabel = monthLabels[index]
-        const weeks = buildMonthGrid(month, confirmedCountsRef.current, confirmedSkipRef.current, today)
+        const weeks = buildMonthGrid(month, confirmedCountsRef.current, confirmedSkipRef.current, today, weekStartDay)
         const savedDateKey = monthLabel in prev ? prev[monthLabel] : null
         next[monthLabel] = isValidFocusDateKey(weeks, savedDateKey, archived, todayDateKey)
           ? savedDateKey
@@ -1440,7 +1439,8 @@ export function HabitCalendarHeatmap({
     [enqueueDayAction, frequency, selectedDay]
   )
 
-  const weekdayLabels = WEEKDAY_KEYS.map((day) => i18n.t(`habits.calendar.weekdays.${day}`))
+  const weekdayKeys = [...WEEKDAY_KEYS.slice(weekStartDay), ...WEEKDAY_KEYS.slice(0, weekStartDay)]
+  const weekdayLabels = weekdayKeys.map((day) => i18n.t(`habits.calendar.weekdays.${day}`))
 
   return (
     <div className="space-y-6">
@@ -1485,7 +1485,7 @@ export function HabitCalendarHeatmap({
       </p>
 
       {monthList.map((month) => {
-        const weeks = buildMonthGrid(month, counts, skipSet, today)
+        const weeks = buildMonthGrid(month, counts, skipSet, today, weekStartDay)
         const monthLabel = format(month, 'yyyy年M月', { locale: ja })
         const monthHeadingId = `habit-calendar-month-heading-${monthLabel}`
         const focusedDateKey = focusedDateKeyByMonth[monthLabel] ?? null

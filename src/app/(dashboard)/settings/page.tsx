@@ -39,7 +39,7 @@ export default async function SettingsPage() {
       </header>
       <section className="grid min-w-0 gap-6 lg:grid-cols-2">
         <ThemeSettings className="min-w-0" initialColorTheme={initialColorTheme} />
-        <WeekStartSettings className="min-w-0" />
+        <WeekStartSettings className="min-w-0" weekStart={user.weekStart} />
         <DayStartHourSettings className="min-w-0" initialDayStartHour={user.dayStartHour} />
         <AccountSettings className="min-w-0" />
       </section>
