@@ -14,6 +14,7 @@
     "increase": "チェックインを増やす"
   },
   "analytics": {
+    "loading": "アナリティクスを読み込んでいます…",
     "metaDescription": "習慣の達成率、トレンド、統計情報を可視化。長期的なパフォーマンス分析で、より良い習慣形成のためのインサイトを得られます。",
     "shareDescription": "習慣のトレンドと統計を分析・可視化",
     "metaTitle": "アナリティクス - KeepOn",
