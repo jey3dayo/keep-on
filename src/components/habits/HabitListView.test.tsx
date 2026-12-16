@@ -72,15 +72,17 @@ describe('HabitsListClient', () => {
     expect(screen.getByRole('heading', { name: 'アーカイブした運動' })).toBeInTheDocument()
   })
 
-  it('アーカイブ済み行のチェックインと増減ボタンを無効にする', async () => {
+  it('アーカイブ済み行で未集計の進捗・連続記録と増減ボタンを表示しない', async () => {
     const user = userEvent.setup()
     render(<HabitsListClient habits={habits} todayLabel="2026年3月1日" />)
 
     await user.click(screen.getByRole('radio', { name: 'アーカイブ済み' }))
 
     expect(screen.getByRole('button', { name: 'アーカイブした運動をチェックイン' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'チェックインを1つ減らす' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'チェックインを1つ増やす' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'チェックインを1つ減らす' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'チェックインを1つ増やす' })).not.toBeInTheDocument()
+    expect(screen.queryByText('0 / 2')).not.toBeInTheDocument()
+    expect(screen.queryByText('日連続')).not.toBeInTheDocument()
   })
 })
 

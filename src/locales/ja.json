@@ -236,6 +236,7 @@
       "streak": "総ストリーク",
       "days": "日",
       "emptyArchived": "アーカイブ済みの習慣はありません",
+      "archiveUnavailable": "アーカイブ済みの習慣を取得できませんでした",
       "emptyActive": "アクティブな習慣がありません",
       "filter": "期間で絞り込む",
       "all": "すべて",

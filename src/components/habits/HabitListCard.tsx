@@ -217,61 +217,71 @@ export function HabitListCard({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary/70">
-              <div
-                className="h-full w-full rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none"
-                style={{
-                  backgroundColor: colorData.color,
-                  transform: `translateX(-${100 - progressPercent}%)`,
-                }}
-              />
-            </div>
-            <span className="whitespace-nowrap font-medium text-muted-foreground text-sm tabular-nums">
-              {habit.currentProgress} / {habit.frequency}
-            </span>
-            {habit.frequency > 1 && onAdd && onRemove && (
-              // 44px の −/＋ ボタンが誤タップで隣接し増減を取り違えないよう gap-2(8px) を確保
-              <div className="flex items-center gap-2">
-                <Button
-                  aria-label={t('habits.list.decrease')}
-                  className="h-11 w-11 rounded-full border border-border/70 bg-background/95 p-0 text-foreground shadow-sm transition-[color,background-color,transform] duration-160 ease-out hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 active:scale-95 disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100"
-                  disabled={isArchived || habit.currentProgress <= 0}
-                  onClick={handleRemove}
-                  size="icon"
-                  type="button"
-                  variant="ghost"
-                >
-                  <Icon className="h-4 w-4" name="minus" />
-                </Button>
-                <Button
-                  aria-label={t('habits.list.increase')}
-                  className="h-11 w-11 rounded-full border border-border/70 bg-background/95 p-0 text-foreground shadow-sm transition-[color,background-color,transform] duration-160 ease-out hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 active:scale-95 disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100"
-                  disabled={isArchived || habit.currentProgress >= habit.frequency}
-                  onClick={handleAdd}
-                  size="icon"
-                  type="button"
-                  variant="ghost"
-                >
-                  <Icon className="h-4 w-4" name="plus" />
-                </Button>
+          {isArchived ? (
+            <p className="text-muted-foreground text-sm">{t('habits.list.archived')}</p>
+          ) : (
+            <div className="flex items-center gap-3">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary/70">
+                <div
+                  className="h-full w-full rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none"
+                  style={{
+                    backgroundColor: colorData.color,
+                    transform: `translateX(-${100 - progressPercent}%)`,
+                  }}
+                />
               </div>
-            )}
-          </div>
+              <span className="whitespace-nowrap font-medium text-muted-foreground text-sm tabular-nums">
+                {habit.currentProgress} / {habit.frequency}
+              </span>
+              {habit.frequency > 1 && onAdd && onRemove && (
+                // 44px の −/＋ ボタンが誤タップで隣接し増減を取り違えないよう gap-2(8px) を確保
+                <div className="flex items-center gap-2">
+                  <Button
+                    aria-label={t('habits.list.decrease')}
+                    className="h-11 w-11 rounded-full border border-border/70 bg-background/95 p-0 text-foreground shadow-sm transition-[color,background-color,transform] duration-160 ease-out hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 active:scale-95 disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100"
+                    disabled={isArchived || habit.currentProgress <= 0}
+                    onClick={handleRemove}
+                    size="icon"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Icon className="h-4 w-4" name="minus" />
+                  </Button>
+                  <Button
+                    aria-label={t('habits.list.increase')}
+                    className="h-11 w-11 rounded-full border border-border/70 bg-background/95 p-0 text-foreground shadow-sm transition-[color,background-color,transform] duration-160 ease-out hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 active:scale-95 disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100"
+                    disabled={isArchived || habit.currentProgress >= habit.frequency}
+                    onClick={handleAdd}
+                    size="icon"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Icon className="h-4 w-4" name="plus" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="flex flex-col items-center">
-          <div className="flex items-center gap-1">
-            <Icon className="h-4 w-4" name="flame" style={{ color: habit.streak > 0 ? colorData.color : undefined }} />
-            <span
-              className="font-bold text-lg tabular-nums"
-              style={{ color: habit.streak > 0 ? colorData.color : undefined }}
-            >
-              {habit.streak}
-            </span>
+        {!isArchived && (
+          <div className="flex flex-col items-center">
+            <div className="flex items-center gap-1">
+              <Icon
+                className="h-4 w-4"
+                name="flame"
+                style={{ color: habit.streak > 0 ? colorData.color : undefined }}
+              />
+              <span
+                className="font-bold text-lg tabular-nums"
+                style={{ color: habit.streak > 0 ? colorData.color : undefined }}
+              >
+                {habit.streak}
+              </span>
+            </div>
+            <span className="text-muted-foreground text-xs">{t('habits.list.streakUnit')}</span>
           </div>
-          <span className="text-muted-foreground text-xs">{t('habits.list.streakUnit')}</span>
-        </div>
+        )}
       </div>
     </div>
   )

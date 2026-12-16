@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, useTransition } from 'react'
 import { useDashboardStats } from '@/hooks/use-dashboard-stats'
 import { useHabitCheckinQueue } from '@/hooks/useHabitCheckinQueue'
 import type { HabitWithProgress } from '@/types/habit'
@@ -9,12 +9,14 @@ import { HabitListView } from './HabitListView'
 import type { HabitsPeriodFilter } from './types'
 
 interface HabitsListClientProps {
+  archivedUnavailable?: boolean
   habits: HabitWithProgress[]
   todayLabel: string
 }
 
-export function HabitsListClient({ habits, todayLabel }: HabitsListClientProps) {
+export function HabitsListClient({ archivedUnavailable, habits, todayLabel }: HabitsListClientProps) {
   const router = useRouter()
+  const [retryingArchive, startArchiveRetry] = useTransition()
   const [periodFilter, setPeriodFilter] = useState<HabitsPeriodFilter>('all')
   const {
     archiveOptimistically,
@@ -55,8 +57,13 @@ export function HabitsListClient({ habits, todayLabel }: HabitsListClientProps) 
     router.push('/habits/new?step=preset')
   }, [router])
 
+  const retryArchive = useCallback(() => {
+    startArchiveRetry(() => router.refresh())
+  }, [router])
+
   return (
     <HabitListView
+      archiveRetry={archivedUnavailable ? { pending: retryingArchive, run: retryArchive } : undefined}
       completedHabitIds={completedHabitIds}
       filteredHabits={filteredHabits}
       habits={optimisticHabits}
