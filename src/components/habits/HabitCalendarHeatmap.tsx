@@ -11,6 +11,7 @@ import { clearCheckinAction } from '@/app/actions/habits/clear-checkin'
 import { removeSkipAction } from '@/app/actions/habits/skip'
 import type { Period, WeekStartDay } from '@/constants/habit'
 import { formatSerializableError, type SerializableHabitError } from '@/lib/errors/serializable'
+import i18n from '@/lib/i18n'
 import { getPeriodDateRange } from '@/lib/queries/period'
 import { cn } from '@/lib/utils'
 import { formatDateKey, isDateKeyWithinWindow, parseDateKey } from '@/lib/utils/date'
@@ -121,16 +122,12 @@ function classifyActionErrorReason(error: SerializableHabitError): 'rejected' | 
 
 const WEEKDAY_LABELS = ['月', '火', '水', '木', '金', '土', '日']
 const EMPTY_SKIP_DATES: string[] = []
-const CHECKIN_ADD_ERROR_MESSAGE = 'チェックインの追加に失敗しました'
-const CHECKIN_CLEAR_ERROR_MESSAGE = 'チェックインの削除に失敗しました'
-const SKIP_REMOVE_ERROR_MESSAGE = 'スキップの解除に失敗しました'
-const CHECKIN_LIMIT_REACHED_MESSAGE = 'この期間のチェックイン上限に達しています'
 // runTask の catch（例外時）で操作種別ごとのエラーメッセージを選ぶための対応表。
 // ネストした三項演算子を避けるためのルックアップ。
-const ERROR_MESSAGE_BY_KIND: Record<PendingOp['kind'], string> = {
-  add: CHECKIN_ADD_ERROR_MESSAGE,
-  clear: CHECKIN_CLEAR_ERROR_MESSAGE,
-  removeSkip: SKIP_REMOVE_ERROR_MESSAGE,
+const ERROR_MESSAGE_BY_KIND: Record<PendingOp['kind'], () => string> = {
+  add: () => i18n.t('habits.calendar.addError'),
+  clear: () => i18n.t('habits.calendar.clearError'),
+  removeSkip: () => i18n.t('habits.calendar.removeSkipError'),
 }
 // タップ成功後にサーバー状態（同一画面の統計カード等）を取り込むリフレッシュのデバウンス時間。
 // `.claude/rules/optimistic-updates.md` の scheduleRefresh パターンに倣う
@@ -1135,18 +1132,24 @@ export function HabitCalendarHeatmap({
         // 残って誤った件数を復元する事故を防ぐ。
         const toastId = `checkin-clear-undo-${habitId}-${dateKey}`
         let consumed = false
-        appToast.action(`${format(parseDateKey(dateKey), 'M月d日', { locale: ja })}の${deletedCount}件を削除しました`, {
-          actionLabel: '取り消す',
-          duration: CLEAR_UNDO_TOAST_DURATION_MS,
-          id: toastId,
-          onAction: () => {
-            if (consumed) {
-              return
-            }
-            consumed = true
-            enqueueRestoreRef.current?.(dateKey, deletedCount)
-          },
-        })
+        appToast.action(
+          i18n.t('habits.calendar.clearSuccess', {
+            date: format(parseDateKey(dateKey), 'M月d日', { locale: ja }),
+            total: deletedCount,
+          }),
+          {
+            actionLabel: i18n.t('habits.calendar.undo'),
+            duration: CLEAR_UNDO_TOAST_DURATION_MS,
+            id: toastId,
+            onAction: () => {
+              if (consumed) {
+                return
+              }
+              consumed = true
+              enqueueRestoreRef.current?.(dateKey, deletedCount)
+            },
+          }
+        )
       }
 
       return { ok: true }
@@ -1224,11 +1227,11 @@ export function HabitCalendarHeatmap({
 
       if (!(result.ok || options?.silent)) {
         if (result.reason === 'limitReached') {
-          appToast.error(CHECKIN_LIMIT_REACHED_MESSAGE)
+          appToast.error(i18n.t('habits.calendar.limitReached'))
         } else if (result.reason === 'exception') {
-          appToast.error(ERROR_MESSAGE_BY_KIND[op.kind], caughtError)
+          appToast.error(ERROR_MESSAGE_BY_KIND[op.kind](), caughtError)
         } else {
-          appToast.error(ERROR_MESSAGE_BY_KIND[op.kind], { message: formatSerializableError(result.error) })
+          appToast.error(ERROR_MESSAGE_BY_KIND[op.kind](), { message: formatSerializableError(result.error) })
         }
       }
 
@@ -1353,20 +1356,20 @@ export function HabitCalendarHeatmap({
       // 完全失敗と部分失敗を区別するのは、ユーザーが「何件戻ったか」を正しく把握できるようにするため
       if (succeededCount === 0) {
         if (allFailuresAreLimitReached) {
-          appToast.error(`復元できませんでした（${CHECKIN_LIMIT_REACHED_MESSAGE}）`)
+          appToast.error(i18n.t('habits.calendar.restoreLimit', { reason: i18n.t('habits.calendar.limitReached') }))
         } else {
-          appToast.error('復元できませんでした。しばらくしてからもう一度お試しください')
+          appToast.error(i18n.t('habits.calendar.restoreError'))
         }
       } else if (succeededCount < count) {
         if (allFailuresAreLimitReached) {
           appToast.info(
-            `${succeededCount}/${count}件を復元しました`,
-            `残り${count - succeededCount}件はこの期間の上限のため復元できませんでした`
+            i18n.t('habits.calendar.restored', { restored: succeededCount, total: count }),
+            i18n.t('habits.calendar.remainingLimit', { remaining: count - succeededCount })
           )
         } else {
           appToast.info(
-            `${succeededCount}/${count}件を復元しました`,
-            `残り${count - succeededCount}件は復元できませんでした`
+            i18n.t('habits.calendar.restored', { restored: succeededCount, total: count }),
+            i18n.t('habits.calendar.remainingError', { remaining: count - succeededCount })
           )
         }
       }
@@ -1414,19 +1417,19 @@ export function HabitCalendarHeatmap({
                 className="h-3 w-3 rounded-sm"
                 key={step}
                 style={{ backgroundColor: getCheckinColor(step, frequency, accentColor) }}
-                title={`${step}/${frequency}回`}
+                title={i18n.t('habits.calendar.legendStep', { frequency, step })}
               />
             ))}
           </div>
-          <span>チェックイン（達成率に応じて濃く表示）</span>
+          <span>{i18n.t('habits.calendar.legendCheckin')}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="h-3 w-3 rounded-sm border-2 border-dashed" style={{ borderColor: accentColor }} />
-          <span>スキップ</span>
+          <span>{i18n.t('habits.calendar.legendSkip')}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="h-3 w-3 rounded-sm bg-muted" />
-          <span>未達成</span>
+          <span>{i18n.t('habits.calendar.legendMissed')}</span>
         </div>
       </div>
 
@@ -1443,7 +1446,7 @@ export function HabitCalendarHeatmap({
             <p className="text-muted-foreground text-xs">{selectedDateInfo.hint}</p>
           </div>
         ) : (
-          <p className="text-muted-foreground text-xs">セルをタップすると、日付と回数がここに表示されます</p>
+          <p className="text-muted-foreground text-xs">{i18n.t('habits.calendar.empty')}</p>
         )}
       </div>
 

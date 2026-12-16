@@ -94,7 +94,9 @@ export function HabitPresetSelector({ onClose, onSelectPreset, onCreateCustom }:
             const isSelected = selectedCategory === category.id
             return (
               <Button
-                aria-label={t('habits.presetSelector.categoryLabel', { label: category.label })}
+                aria-label={t('habits.presetSelector.categoryLabel', {
+                  label: t(`habits.presetSelector.category.${category.id}`),
+                })}
                 aria-pressed={isSelected}
                 className={cn(
                   'h-14 w-14 flex-shrink-0 rounded-full p-0 transition-[background-color,box-shadow,transform]',

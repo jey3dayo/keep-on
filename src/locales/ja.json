@@ -79,6 +79,38 @@
       "save": "保存",
       "nameLabel": "習慣の名前",
       "namePlaceholder": "例: 毎日水を8杯飲む",
+      "icon": {
+        "droplets": "水を飲む",
+        "dumbbell": "運動",
+        "book-open": "読書",
+        "moon": "睡眠",
+        "heart": "健康",
+        "apple": "栄養",
+        "brain": "瞑想",
+        "music": "音楽",
+        "camera": "写真",
+        "palette": "アート",
+        "coffee": "カフェイン",
+        "bike": "サイクリング",
+        "footprints": "ウォーキング",
+        "pill": "薬",
+        "clock": "時間管理",
+        "sparkles": "その他",
+        "target": "目標",
+        "flame": "連続"
+      },
+      "color": {
+        "orange": "オレンジ",
+        "red": "レッド",
+        "pink": "ピンク",
+        "purple": "パープル",
+        "blue": "ブルー",
+        "cyan": "シアン",
+        "teal": "ティール",
+        "green": "グリーン",
+        "lime": "ライム",
+        "yellow": "イエロー"
+      },
       "iconLabel": "アイコン",
       "periodLabel": "頻度",
       "colorLabel": "カラー",
@@ -141,11 +173,36 @@
         "error": "進捗のリセットに失敗しました"
       }
     },
+    "calendar": {
+      "addError": "チェックインの追加に失敗しました",
+      "clearError": "チェックインの削除に失敗しました",
+      "removeSkipError": "スキップの解除に失敗しました",
+      "limitReached": "この期間のチェックイン上限に達しています",
+      "clearSuccess": "{{date}}の{{total}}件を削除しました",
+      "undo": "取り消す",
+      "restoreLimit": "復元できませんでした（{{reason}}）",
+      "restoreError": "復元できませんでした。しばらくしてからもう一度お試しください",
+      "restored": "{{restored}}/{{total}}件を復元しました",
+      "remainingLimit": "残り{{remaining}}件はこの期間の上限のため復元できませんでした",
+      "remainingError": "残り{{remaining}}件は復元できませんでした",
+      "legendCheckin": "チェックイン（達成率に応じて濃く表示）",
+      "legendSkip": "スキップ",
+      "legendMissed": "未達成",
+      "legendStep": "{{step}}/{{frequency}}回",
+      "empty": "セルをタップすると、日付と回数がここに表示されます"
+    },
     "presetSelector": {
       "closeLabel": "習慣追加を閉じる",
       "title": "習慣を追加",
       "customNamePlaceholder": "習慣の名前を入力...",
       "orPreset": "またはプリセットから選ぶ",
+      "category": {
+        "all": "すべて",
+        "health": "健康",
+        "lifestyle": "生活",
+        "learning": "学習",
+        "productivity": "生産性"
+      },
       "categoryLabel": "{{label}}カテゴリを表示",
       "empty": "プリセットが見つかりません"
     },
@@ -285,6 +342,24 @@
     "update": "更新する",
     "refreshing": "最新の状態に更新中…"
   },
+  "recovery": {
+    "retry": "再試行",
+    "auth": {
+      "metaDescription": "認証状態を確認できませんでした",
+      "metaTitle": "認証が必要です - KeepOn",
+      "title": "認証が必要です",
+      "message": "セッションを確認できませんでした。",
+      "nextStep": "再度サインインしてください。",
+      "signInAgain": "サインインし直す"
+    },
+    "offline": {
+      "metaDescription": "インターネット接続が必要です",
+      "metaTitle": "オフライン - KeepOn",
+      "title": "オフラインです",
+      "message": "インターネット接続が必要です。",
+      "nextStep": "接続を確認してもう一度お試しください。"
+    }
+  },
   "errors": {
     "habits": {
       "forbidden": "この操作を実行する権限がありません"
@@ -346,6 +421,10 @@
     }
   },
   "shell": {
+    "metaDescription": "シンプルな習慣トラッキングアプリ",
+    "metaTitle": "KeepOn - 習慣トラッキング",
+    "skipToContent": "本文へスキップ",
+    "manifestDescription": "習慣トラッキングアプリ",
     "navigation": "メインナビゲーション",
     "syncing": "同期中",
     "synced": "最新",

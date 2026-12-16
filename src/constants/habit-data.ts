@@ -25,41 +25,40 @@ import type { Period } from '@/constants/habit'
 interface HabitIcon {
   icon: LucideIcon
   id: IconName
-  label: string
 }
 
 export const habitIcons: HabitIcon[] = [
-  { icon: Droplets, id: 'droplets', label: '水を飲む' },
-  { icon: Dumbbell, id: 'dumbbell', label: '運動' },
-  { icon: BookOpen, id: 'book-open', label: '読書' },
-  { icon: Moon, id: 'moon', label: '睡眠' },
-  { icon: Heart, id: 'heart', label: '健康' },
-  { icon: Apple, id: 'apple', label: '栄養' },
-  { icon: Brain, id: 'brain', label: '瞑想' },
-  { icon: Music, id: 'music', label: '音楽' },
-  { icon: Camera, id: 'camera', label: '写真' },
-  { icon: Palette, id: 'palette', label: 'アート' },
-  { icon: Coffee, id: 'coffee', label: 'カフェイン' },
-  { icon: Bike, id: 'bike', label: 'サイクリング' },
-  { icon: Footprints, id: 'footprints', label: 'ウォーキング' },
-  { icon: Pill, id: 'pill', label: '薬' },
-  { icon: Clock, id: 'clock', label: '時間管理' },
-  { icon: Sparkles, id: 'sparkles', label: 'その他' },
-  { icon: Target, id: 'target', label: '目標' },
-  { icon: Flame, id: 'flame', label: '連続' },
+  { icon: Droplets, id: 'droplets' },
+  { icon: Dumbbell, id: 'dumbbell' },
+  { icon: BookOpen, id: 'book-open' },
+  { icon: Moon, id: 'moon' },
+  { icon: Heart, id: 'heart' },
+  { icon: Apple, id: 'apple' },
+  { icon: Brain, id: 'brain' },
+  { icon: Music, id: 'music' },
+  { icon: Camera, id: 'camera' },
+  { icon: Palette, id: 'palette' },
+  { icon: Coffee, id: 'coffee' },
+  { icon: Bike, id: 'bike' },
+  { icon: Footprints, id: 'footprints' },
+  { icon: Pill, id: 'pill' },
+  { icon: Clock, id: 'clock' },
+  { icon: Sparkles, id: 'sparkles' },
+  { icon: Target, id: 'target' },
+  { icon: Flame, id: 'flame' },
 ]
 
 export const habitColors = [
-  { color: 'var(--orange-9)', foreground: 'var(--orange-12)', id: 'orange', label: 'オレンジ' },
-  { color: 'var(--red-9)', foreground: 'var(--red-12)', id: 'red', label: 'レッド' },
-  { color: 'var(--pink-9)', foreground: 'var(--pink-12)', id: 'pink', label: 'ピンク' },
-  { color: 'var(--purple-9)', foreground: 'var(--purple-12)', id: 'purple', label: 'パープル' },
-  { color: 'var(--blue-9)', foreground: 'var(--blue-12)', id: 'blue', label: 'ブルー' },
-  { color: 'var(--cyan-9)', foreground: 'var(--cyan-12)', id: 'cyan', label: 'シアン' },
-  { color: 'var(--teal-9)', foreground: 'var(--teal-12)', id: 'teal', label: 'ティール' },
-  { color: 'var(--green-9)', foreground: 'var(--green-12)', id: 'green', label: 'グリーン' },
-  { color: 'var(--lime-9)', foreground: 'var(--lime-1)', id: 'lime', label: 'ライム' },
-  { color: 'var(--yellow-9)', foreground: 'var(--yellow-1)', id: 'yellow', label: 'イエロー' },
+  { color: 'var(--orange-9)', foreground: 'var(--orange-12)', id: 'orange' },
+  { color: 'var(--red-9)', foreground: 'var(--red-12)', id: 'red' },
+  { color: 'var(--pink-9)', foreground: 'var(--pink-12)', id: 'pink' },
+  { color: 'var(--purple-9)', foreground: 'var(--purple-12)', id: 'purple' },
+  { color: 'var(--blue-9)', foreground: 'var(--blue-12)', id: 'blue' },
+  { color: 'var(--cyan-9)', foreground: 'var(--cyan-12)', id: 'cyan' },
+  { color: 'var(--teal-9)', foreground: 'var(--teal-12)', id: 'teal' },
+  { color: 'var(--green-9)', foreground: 'var(--green-12)', id: 'green' },
+  { color: 'var(--lime-9)', foreground: 'var(--lime-1)', id: 'lime' },
+  { color: 'var(--yellow-9)', foreground: 'var(--yellow-1)', id: 'yellow' },
 ]
 
 interface TaskPeriodOption {
@@ -80,15 +79,14 @@ export type PresetCategory = 'all' | 'health' | 'productivity' | 'lifestyle' | '
 export interface PresetCategoryOption {
   icon: LucideIcon
   id: PresetCategory
-  label: string
 }
 
 export const presetCategories: PresetCategoryOption[] = [
-  { icon: Sparkles, id: 'all', label: 'すべて' },
-  { icon: Heart, id: 'health', label: '健康' },
-  { icon: Coffee, id: 'lifestyle', label: '生活' },
-  { icon: BookOpen, id: 'learning', label: '学習' },
-  { icon: Target, id: 'productivity', label: '生産性' },
+  { icon: Sparkles, id: 'all' },
+  { icon: Heart, id: 'health' },
+  { icon: Coffee, id: 'lifestyle' },
+  { icon: BookOpen, id: 'learning' },
+  { icon: Target, id: 'productivity' },
 ]
 
 export interface HabitPreset {

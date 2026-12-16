@@ -23,13 +23,3 @@ export function selectTodayHabits(habits: HabitWithProgress[]): HabitWithProgres
     return habit.currentProgress < habit.frequency
   })
 }
-
-const PERIOD_LABELS: Record<Period, string> = {
-  daily: '毎日',
-  monthly: '毎月',
-  weekly: '毎週',
-}
-
-export function getPeriodLabel(period: Period): string {
-  return PERIOD_LABELS[period] ?? period
-}
