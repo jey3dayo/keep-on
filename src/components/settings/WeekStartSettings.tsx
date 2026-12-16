@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { updateWeekStartAction } from '@/app/actions/settings/updateWeekStart'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -23,21 +23,43 @@ export function WeekStartSettings({ className, weekStart }: WeekStartSettingsPro
   ]
 
   const [isUpdating, setIsUpdating] = useState(false)
+  const [savedWeekStart, setSavedWeekStart] = useState<WeekStart | null>(null)
+  const activeRequest = useRef<symbol | null>(null)
+  const selectedWeekStart = savedWeekStart ?? weekStart
+
+  useEffect(
+    () => () => {
+      activeRequest.current = null
+    },
+    []
+  )
 
   const handleWeekStartChange = useCallback(
     async (value: string) => {
-      if (value === 'monday' || value === 'sunday') {
-        setIsUpdating(true)
-        try {
-          const result = await updateWeekStartAction(value)
-          if (result.ok) {
-            appToast.success(t('settings.weekStart.updated'))
-          } else {
-            appToast.error(t('settings.updateError'), result.error)
-          }
-        } catch (error) {
+      if (activeRequest.current !== null || (value !== 'monday' && value !== 'sunday')) {
+        return
+      }
+      const request = Symbol('week-start-save')
+      activeRequest.current = request
+      setIsUpdating(true)
+      try {
+        const result = await updateWeekStartAction(value)
+        if (activeRequest.current !== request) {
+          return
+        }
+        if (result.ok) {
+          setSavedWeekStart(value)
+          appToast.success(t('settings.weekStart.updated'))
+        } else {
+          appToast.error(t('settings.updateError'), result.error)
+        }
+      } catch (error) {
+        if (activeRequest.current === request) {
           appToast.error(t('settings.updateError'), error)
-        } finally {
+        }
+      } finally {
+        if (activeRequest.current === request) {
+          activeRequest.current = null
           setIsUpdating(false)
         }
       }
@@ -56,10 +78,10 @@ export function WeekStartSettings({ className, weekStart }: WeekStartSettingsPro
           className="grid gap-3"
           disabled={isUpdating}
           onValueChange={handleWeekStartChange}
-          value={weekStart}
+          value={selectedWeekStart}
         >
           {weekStartOptions.map((option) => {
-            const isSelected = weekStart === option.value
+            const isSelected = selectedWeekStart === option.value
             return (
               <Label
                 aria-disabled={isUpdating}

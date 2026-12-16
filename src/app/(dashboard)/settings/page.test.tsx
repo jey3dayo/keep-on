@@ -1,8 +1,10 @@
 import '@/lib/i18n'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { updateWeekStartAction } from '@/app/actions/settings/updateWeekStart'
 import { IdentityProvider } from '@/contexts/IdentityContext'
 import { syncUser } from '@/lib/user'
+import { appToast } from '@/lib/utils/toast'
 import type { User } from '@/types/user'
 import SettingsPage from './page'
 
@@ -25,6 +27,10 @@ vi.mock('next/headers', () => ({
 
 vi.mock('@/app/actions/settings/updateWeekStart', () => ({
   updateWeekStartAction: vi.fn(),
+}))
+
+vi.mock('@/lib/utils/toast', () => ({
+  appToast: { error: vi.fn(), success: vi.fn() },
 }))
 
 vi.mock('@/lib/user', () => ({
@@ -103,4 +109,56 @@ describe('SettingsPage', () => {
       expect(screen.getByRole('radio', { name: /月曜日/ })).not.toBeChecked()
     }
   )
+
+  it('保存成功後は古い週頭の応答で選択が戻らず、別のアカウントではそのアカウントの設定を使う', async () => {
+    const user = buildUser(26)
+    vi.mocked(syncUser).mockResolvedValue(user)
+    vi.mocked(updateWeekStartAction).mockResolvedValue({ data: undefined, ok: true })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() => Promise.resolve(Response.json({ userId: 'user-1' })))
+    )
+
+    const page = await SettingsPage()
+    const { rerender } = render(<IdentityProvider>{page}</IdentityProvider>)
+    fireEvent.click(screen.getByRole('radio', { name: /日曜日/ }))
+
+    await waitFor(() => expect(screen.getByRole('radio', { name: /日曜日/ })).toBeChecked())
+    expect(updateWeekStartAction).toHaveBeenCalledWith('sunday')
+    expect(localStorage.getItem('week-start')).toBeNull()
+
+    vi.mocked(syncUser).mockResolvedValue({ ...user, weekStart: 'sunday' })
+    const freshPage = await SettingsPage()
+    rerender(<IdentityProvider>{freshPage}</IdentityProvider>)
+
+    vi.mocked(syncUser).mockResolvedValue(user)
+    const stalePage = await SettingsPage()
+    rerender(<IdentityProvider>{stalePage}</IdentityProvider>)
+    expect(screen.getByRole('radio', { name: /日曜日/ })).toBeChecked()
+
+    vi.mocked(syncUser).mockResolvedValue({ ...user, id: 'user-2' })
+    const otherAccountPage = await SettingsPage()
+    rerender(<IdentityProvider>{otherAccountPage}</IdentityProvider>)
+    expect(screen.getByRole('radio', { name: /月曜日/ })).toBeChecked()
+  })
+
+  it('週頭の保存に失敗した場合は元の選択を維持して失敗を通知する', async () => {
+    vi.mocked(syncUser).mockResolvedValue(buildUser(26))
+    vi.mocked(updateWeekStartAction).mockResolvedValue({
+      error: { message: '保存に失敗しました', name: 'DatabaseError' },
+      ok: false,
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() => Promise.resolve(Response.json({ userId: 'user-1' })))
+    )
+
+    const page = await SettingsPage()
+    render(<IdentityProvider>{page}</IdentityProvider>)
+    fireEvent.click(screen.getByRole('radio', { name: /日曜日/ }))
+
+    await waitFor(() => expect(appToast.error).toHaveBeenCalled())
+    expect(screen.getByRole('radio', { name: /月曜日/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /日曜日/ })).toBeEnabled()
+  })
 })
