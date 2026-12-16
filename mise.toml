@@ -20,7 +20,7 @@ MD_EXCLUDE_WORKTREES = "#**/.worktrees/**"
 # ========================================
 
 [tools]
-node = "24.13.0"
+node = "24.24.0"
 # bootstrap のみ。正確なバージョンは package.json の packageManager が正本（pnpm self-management が切替）
 taplo = "0.10.0"
 "aqua:evilmartians/lefthook" = "latest"
