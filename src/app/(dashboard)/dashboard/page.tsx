@@ -17,8 +17,9 @@ import { getHabitsWithProgress } from '@/lib/queries/habit'
 import { getServerDateKey } from '@/lib/server/date'
 import { getRequestTimeoutMs } from '@/lib/server/timeout'
 import { syncUser } from '@/lib/user'
-import { formatDateLabel, parseDateKey } from '@/lib/utils/date'
+import { formatDateKey, formatDateLabel, parseDateKey } from '@/lib/utils/date'
 import type { HabitWithProgress } from '@/types/habit'
+import { DashboardLoadFailure } from './DashboardLoadFailure'
 import { DashboardWrapper } from './DashboardWrapper'
 
 export const metadata: Metadata = {
@@ -51,27 +52,40 @@ export default async function DashboardPage() {
   const todayLabel = formatDateLabel(parseDateKey(dateKey))
 
   const cacheSnapshot = await getHabitsCacheSnapshot(user.id)
-  const isStale = cacheSnapshot && (cacheSnapshot.staleAt !== undefined || cacheSnapshot.dateKey !== dateKey)
-  const staleHabits = isStale ? cacheSnapshot.habits : null
+  const todaySnapshot = cacheSnapshot?.dateKey === dateKey ? cacheSnapshot : null
 
   let habits: HabitWithProgress[]
   try {
     habits = await withDbRetry(
       'dashboard.habits',
-      () => getHabitsWithProgress(user.id, user.externalId, dateKey, user.weekStart, cacheSnapshot),
+      () => getHabitsWithProgress(user.id, user.externalId, dateKey, user.weekStart, todaySnapshot),
       { timeoutMs }
     )
   } catch (error) {
-    if (staleHabits && (isTimeoutError(error) || isDatabaseError(error))) {
-      logWarn('dashboard.habits:stale-fallback', {
-        cachedDateKey: cacheSnapshot?.dateKey,
+    if (!(isTimeoutError(error) || isDatabaseError(error))) {
+      throw error
+    }
+
+    if (todaySnapshot?.staleAt === undefined) {
+      const cachedDateKey = cacheSnapshot?.dateKey
+      const cachedDate = cachedDateKey ? parseDateKey(cachedDateKey) : undefined
+      const previousDateLabel =
+        cachedDate && formatDateKey(cachedDate) === cachedDateKey ? formatDateLabel(cachedDate) : undefined
+
+      logWarn('dashboard.habits:unavailable', {
+        cachedDateKey,
         error: formatError(error),
         requestedDateKey: dateKey,
       })
-      habits = staleHabits
-    } else {
-      throw error
+      return <DashboardLoadFailure previousDateLabel={previousDateLabel} />
     }
+
+    logWarn('dashboard.habits:stale-fallback', {
+      cachedDateKey: todaySnapshot.dateKey,
+      error: formatError(error),
+      requestedDateKey: dateKey,
+    })
+    habits = todaySnapshot.habits
   }
 
   logInfo('request.dashboard:end', {
