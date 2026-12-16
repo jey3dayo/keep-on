@@ -18,7 +18,9 @@ pre-commit:
       run: mise exec -- taplo fmt {staged_files}
       stage_fixed: true
     - name: yamllint
-      glob: ".github/**/*.{yml,yaml}"
+      glob:
+        - ".github/*.{yml,yaml}"
+        - ".github/**/*.{yml,yaml}"
       run: mise exec -- yamllint -c .yamllint {staged_files}
     - name: actions-lock
       glob: ".github/**"
@@ -43,7 +45,9 @@ pre-push:
       glob: "*.{ts,tsx,js,jsx,json,jsonc,css}"
       run: mise run lint:biome
     - name: test:ci
-      glob: "*.{ts,tsx,js,jsx,json,jsonc,yaml}"
+      glob:
+        - "*.{ts,tsx,js,jsx,json,jsonc,yaml}"
+        - "drizzle/*.sql"
       run: mise run test:ci
     - name: test:storybook:ci
       glob: "*.{ts,tsx,js,jsx,json,jsonc,yaml}"
