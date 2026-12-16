@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { RouteModal } from '@/components/modals/RouteModal'
 import { SIGN_IN_PATH } from '@/constants/auth'
 import { habitPresets } from '@/constants/habit-data'
+import i18n from '@/lib/i18n-server'
 import { createRequestMeta, logInfo, logSpanOptional } from '@/lib/logging'
 import { getRequestTimeoutMs } from '@/lib/server/timeout'
 import { getCurrentUserId } from '@/lib/user'
@@ -45,7 +46,7 @@ export default async function NewHabitModalPage({
   logInfo('request.habits.new.modal:end', requestMeta)
 
   return (
-    <RouteModal compact={step === 'preset'} title={step === 'preset' ? undefined : '新しい習慣を追加'}>
+    <RouteModal compact={step === 'preset'} title={step === 'preset' ? undefined : i18n.t('habits.newPage.heading')}>
       {step === 'preset' ? (
         <HabitPresetSelectorWrapper />
       ) : (

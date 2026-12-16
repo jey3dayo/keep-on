@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { HabitFormServer } from '@/components/habits/HabitFormServer'
 import { RouteModal } from '@/components/modals/RouteModal'
 import { SIGN_IN_PATH } from '@/constants/auth'
+import i18n from '@/lib/i18n-server'
 import { createRequestMeta, logInfo, logSpan, logSpanOptional } from '@/lib/logging'
 import { getHabitById } from '@/lib/queries/habit'
 import { getRequestTimeoutMs } from '@/lib/server/timeout'
@@ -40,8 +41,8 @@ export default async function EditHabitModalPage({ params }: HabitIdPageProps) {
   logInfo('request.habits.edit.modal:end', requestMeta)
 
   return (
-    <RouteModal title="習慣を編集">
-      <HabitFormServer hideHeader initialData={habit} onSuccess="close" submitLabel="更新" />
+    <RouteModal title={i18n.t('habits.form.titleEdit')}>
+      <HabitFormServer hideHeader initialData={habit} onSuccess="close" submitLabel={i18n.t('habits.update')} />
     </RouteModal>
   )
 }

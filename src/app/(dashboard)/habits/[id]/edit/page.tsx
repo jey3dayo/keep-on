@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import { HabitFormServer } from '@/components/habits/HabitFormServer'
 import { SIGN_IN_PATH } from '@/constants/auth'
+import i18n from '@/lib/i18n-server'
 import { createRequestMeta, logInfo, logSpan, logSpanOptional } from '@/lib/logging'
 import { getHabitById } from '@/lib/queries/habit'
 import { getRequestTimeoutMs } from '@/lib/server/timeout'
@@ -40,7 +41,7 @@ export default async function EditHabitPage({ params }: HabitIdPageProps) {
 
   return (
     <div className="min-h-dvh bg-background">
-      <HabitFormServer initialData={habit} onSuccess="redirect" submitLabel="更新" />
+      <HabitFormServer initialData={habit} onSuccess="redirect" submitLabel={i18n.t('habits.update')} />
     </div>
   )
 }
