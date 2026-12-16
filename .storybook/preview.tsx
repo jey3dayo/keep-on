@@ -1,6 +1,7 @@
 import '../src/app/globals.css'
 import { withThemeByClassName, withThemeByDataAttribute } from '@storybook/addon-themes'
 import type { Preview } from '@storybook/react'
+import { I18nProvider } from '@/components/providers/I18nProvider'
 import { Toaster } from '@/components/ui/sonner'
 import { COLOR_THEMES, DEFAULT_COLOR_THEME } from '@/constants/theme'
 
@@ -46,10 +47,10 @@ const preview: Preview = {
       },
     }),
     (Story) => (
-      <>
+      <I18nProvider>
         <Story />
         <Toaster position="bottom-right" richColors />
-      </>
+      </I18nProvider>
     ),
   ],
   parameters: {
