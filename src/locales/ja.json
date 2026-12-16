@@ -192,6 +192,7 @@
       "legendStep": "{{step}}/{{frequency}}回",
       "empty": "日付を選ぶと、その日の記録と操作を確認できます",
       "selectDayDescription": "選択してこの日の記録を確認",
+      "reselectDay": "続けて操作するには日付を選び直してください",
       "addSelected": "1回追加",
       "clearSelected": "{{date}}の記録{{total}}件をすべて削除",
       "unskipSelected": "スキップを解除",

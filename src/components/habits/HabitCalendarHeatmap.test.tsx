@@ -1657,17 +1657,37 @@ describe('HabitCalendarHeatmap', () => {
 
   describe('カレンダー外の選択中日情報表示', () => {
     it.each([
-      { count: 0, skip: false, suffix: '', action: '1回追加' },
-      { count: 2, skip: false, suffix: ' 2/2回', action: '9月14日の記録2件をすべて削除' },
-      { count: 1, skip: true, suffix: ' 1/2回・スキップ', action: 'スキップを解除' },
-    ])('日付の初回ポインター選択では記録を変更しない: $action', async ({ count, skip, suffix, action }) => {
+      { count: 0, expected: '1回追加', next: '9月14日の記録1件をすべて削除' },
+      { count: 1, expected: '9月14日の記録1件をすべて削除', next: '1回追加' },
+    ])('同じ位置を2回クリックしても反対の操作を実行しない: $expected', async ({ count, expected, next }) => {
+      const user = userEvent.setup()
+      const targetDate = dateKey(1)
+      renderHeatmap(new Map([[targetDate, count]]), 1)
+      const cell = screen.getByTitle(count === 0 ? targetDate : `${targetDate} 1/1回`)
+      await user.click(cell)
+
+      const summary = screen.getByRole('region', { name: /の情報:/ })
+      const first = within(summary).getByRole('button', { name: expected })
+      await user.pointer({ keys: '[MouseLeft]', target: first })
+      await user.pointer({ keys: '[MouseLeft]', target: within(summary).queryByRole('button') ?? summary })
+
+      expect(addCheckinAction).toHaveBeenCalledTimes(count === 0 ? 1 : 0)
+      expect(clearCheckinAction).toHaveBeenCalledTimes(count === 1 ? 1 : 0)
+      expect(within(summary).queryByRole('button')).not.toBeInTheDocument()
+      await user.click(cell)
+      expect(within(summary).getByRole('button', { name: next })).toBeEnabled()
+    })
+
+    it.each([
+      { action: '1回追加', count: 0, skip: false, suffix: '' },
+      { action: '9月14日の記録2件をすべて削除', count: 2, skip: false, suffix: ' 2/2回' },
+      { action: 'スキップを解除', count: 1, skip: true, suffix: ' 1/2回・スキップ' },
+    ])('日付の初回ポインター選択では記録を変更しない: $action', ({ action, count, skip, suffix }) => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, count]]), 2, skip ? [targetDate] : [])
       const cell = screen.getByTitle(`${targetDate}${suffix}`)
 
-      await act(async () => {
-        fireEvent.click(cell, { detail: 1 })
-      })
+      fireEvent.click(cell, { detail: 1 })
 
       expectNoMutation()
       expect(cell).toHaveAttribute('title', `${targetDate}${suffix}`)
@@ -1675,12 +1695,10 @@ describe('HabitCalendarHeatmap', () => {
       expect(screen.getByRole('button', { name: action })).toBeInTheDocument()
     })
 
-    it('選択日の情報は楽観更新前の件数を表示する', async () => {
+    it('選択日の情報は楽観更新前の件数を表示する', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 1]]), 3)
-      await act(async () => {
-        fireEvent.click(screen.getByTitle(`${targetDate} 1/3回`), { detail: 1 })
-      })
+      fireEvent.click(screen.getByTitle(`${targetDate} 1/3回`), { detail: 1 })
 
       expect(screen.getByRole('region', { name: '9月14日の情報: 1/3回' })).toBeInTheDocument()
       expectNoMutation()
@@ -1827,12 +1845,18 @@ describe('HabitCalendarHeatmap', () => {
       })
     })
 
-    it('期間満杯でも記録がない日には削除操作を表示しない', async () => {
-      renderHeatmap(new Map([[monday, 1], [wednesday, 1]]), 2, [], { period: 'weekly' })
+    it('期間満杯でも記録がない日には削除操作を表示しない', () => {
+      renderHeatmap(
+        new Map([
+          [monday, 1],
+          [wednesday, 1],
+        ]),
+        2,
+        [],
+        { period: 'weekly' }
+      )
 
-      await act(async () => {
-        fireEvent.click(screen.getByTitle(tuesday), { detail: 1 })
-      })
+      fireEvent.click(screen.getByTitle(tuesday), { detail: 1 })
 
       expect(screen.getByRole('button', { name: '1回追加' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /すべて削除/ })).not.toBeInTheDocument()
@@ -2501,7 +2525,14 @@ describe('HabitCalendarHeatmap', () => {
 
       fireEvent.click(sameWeek, { detail: 1 })
       record.resolve()
-      await waitFor(() => expect(screen.getByRole('button', { name: '1回追加' })).toBeInTheDocument())
+      await waitFor(() =>
+        expect(screen.getByRole('region', { name: /の情報:/ })).toHaveAccessibleDescription(
+          '続けて操作するには日付を選び直してください'
+        )
+      )
+      expect(screen.queryByRole('button', { name: '1回追加' })).not.toBeInTheDocument()
+      fireEvent.click(sameWeek, { detail: 1 })
+      expect(screen.getByRole('button', { name: '1回追加' })).toBeInTheDocument()
     })
 
     it('未来日（無効セル）の説明は理由を含む', () => {

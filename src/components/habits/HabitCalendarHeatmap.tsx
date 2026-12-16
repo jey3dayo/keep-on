@@ -4,7 +4,7 @@ import { createId } from '@paralleldrive/cuid2'
 import { addDays, eachDayOfInterval, endOfMonth, format, getDay, startOfMonth, subMonths } from 'date-fns'
 import { ja } from 'date-fns/locale'
 import { useRouter } from 'next/navigation'
-import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, RefObject } from 'react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react'
 import { addCheckinAction } from '@/app/actions/habits/checkin'
 import { clearCheckinAction } from '@/app/actions/habits/clear-checkin'
@@ -241,7 +241,7 @@ function isDateEditable(dateKey: string, archived: boolean, todayDateKey: string
 }
 
 function isCellTapDisabled(cell: DayCell, archived: boolean, todayDateKey: string): boolean {
-  return !cell.isCurrentMonth || !isDateEditable(cell.dateKey, archived, todayDateKey)
+  return !(cell.isCurrentMonth && isDateEditable(cell.dateKey, archived, todayDateKey))
 }
 
 /** `weeks`（1ヶ月ぶんの週グリッド）から dateKey に一致するセルを探す */
@@ -383,6 +383,17 @@ function computeInitialFocusDateKey(
   return pastOrToday.length > 0 ? (pastOrToday.at(-1) ?? null) : enabledDateKeys[0]
 }
 
+function getCalendarCellTabIndex(disabled: boolean, isTabStop: boolean): number | undefined {
+  // disabled セルはネイティブの disabled 属性だけでフォーカス対象から除外される。
+  // disabled な button に明示的な tabIndex（0 や -1）を与えると、一部の DOM 実装
+  // （jsdom を含む）で「disabled のはずなのに .focus() が効いてしまう」挙動になる
+  // ことが実測で確認できたため、disabled セルには tabIndex 自体を渡さない。
+  if (disabled) {
+    return undefined
+  }
+  return isTabStop ? 0 : -1
+}
+
 interface CalendarCellProps {
   accentColor: string
   cell: DayCell
@@ -474,7 +485,7 @@ function CalendarCell({
         // 届かないが、丸め誤差での被りに備えて focus 中だけ z-10 で最前面に出す。
         'focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         !disabled && 'cursor-pointer',
-        selected && 'outline-2 outline-offset-1 outline-ring',
+        selected && 'outline-2 outline-ring outline-offset-1',
         !cell.isCurrentMonth && 'opacity-30',
         cell.isFuture && 'opacity-10',
         cell.count === 0 && !cell.isSkip && 'bg-muted'
@@ -661,6 +672,118 @@ function removePendingOp(pendingOps: Map<string, PendingOp[]>, dateKey: string, 
   }
 }
 
+interface CalendarDaySelection {
+  dateKey: string
+  focusSummary: boolean
+  kind: PendingOp['kind']
+}
+
+interface CalendarDayActionInfo {
+  count: number
+  isSkip: boolean
+  kind: PendingOp['kind']
+  periodTotal: number
+}
+
+interface SelectedCalendarDay extends CalendarDayActionInfo {
+  canApply: boolean
+  date: string
+  dateKey: string
+}
+
+interface CalendarDaySummaryProps {
+  day: SelectedCalendarDay | null
+  frequency: number
+  onApply: (event: ReactMouseEvent<HTMLButtonElement>) => void
+  summaryId: string
+  summaryRef: RefObject<HTMLDivElement | null>
+}
+
+function isVisibleEditableDate(
+  dateKey: string,
+  archived: boolean,
+  todayDateKey: string,
+  monthLabels: string[]
+): boolean {
+  return (
+    isDateEditable(dateKey, archived, todayDateKey) &&
+    monthLabels.includes(format(parseDateKey(dateKey), 'yyyy年M月', { locale: ja }))
+  )
+}
+
+function getSelectedCalendarDay(
+  selection: CalendarDaySelection | null,
+  getDayActionInfo: (dateKey: string) => CalendarDayActionInfo
+): SelectedCalendarDay | null {
+  if (!selection) {
+    return null
+  }
+  const { dateKey, kind } = selection
+  const info = getDayActionInfo(dateKey)
+  return {
+    ...info,
+    canApply: kind === info.kind,
+    date: format(parseDateKey(dateKey), 'M月d日', { locale: ja }),
+    dateKey,
+  }
+}
+
+function getSelectedDaySummary(day: SelectedCalendarDay, frequency: number): string {
+  const { count, date, isSkip } = day
+  if (isSkip && count === 0) {
+    return `${date}の情報: スキップ`
+  }
+  return `${date}の情報: ${count}/${frequency}回${isSkip ? '・スキップ' : ''}`
+}
+
+function CalendarDaySummary({ day, frequency, onApply, summaryId, summaryRef }: CalendarDaySummaryProps) {
+  const actionLabel = day
+    ? {
+        add: i18n.t('habits.calendar.addSelected'),
+        clear: i18n.t('habits.calendar.clearSelected', { date: day.date, total: day.count }),
+        removeSkip: i18n.t('habits.calendar.unskipSelected'),
+      }[day.kind]
+    : null
+  const hintId = `${summaryId}-reselect`
+
+  return (
+    <div
+      aria-describedby={day && !day.canApply ? hintId : undefined}
+      aria-labelledby={summaryId}
+      className="min-h-[3.5rem] rounded-md border border-dashed p-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+      ref={summaryRef}
+      role="region"
+      tabIndex={-1}
+    >
+      {day ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p id={summaryId}>{getSelectedDaySummary(day, frequency)}</p>
+          {day.canApply ? (
+            <Button
+              aria-describedby={summaryId}
+              className="min-h-11"
+              key={day.dateKey}
+              onClick={onApply}
+              size="sm"
+              variant={day.kind === 'clear' ? 'destructive' : 'outline'}
+            >
+              {actionLabel}
+            </Button>
+          ) : (
+            <p className="text-muted-foreground text-xs" id={hintId}>
+              {i18n.t('habits.calendar.reselectDay')}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-xs" id={summaryId}>
+          {i18n.t('habits.calendar.empty')}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function HabitCalendarHeatmap({
   checkinCounts,
   skipDates = EMPTY_SKIP_DATES,
@@ -737,14 +860,11 @@ export function HabitCalendarHeatmap({
   const [counts, setCounts] = useState<Map<string, number>>(() => new Map(checkinCounts))
   const [skipSet, setSkipSet] = useState<Set<string>>(() => new Set(skipDates))
 
-  // 直近にタップされたセルの dateKey。カレンダー外の情報表示に使う。
-  // enqueueDayAction の中でのみ更新し、enqueueRestore（undo の復元）では更新しない
-  // （undo 実行中にユーザーが見ている別の日の表示が勝手に変わらないようにするため）。
-  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null)
+  const [selection, setSelection] = useState<CalendarDaySelection | null>(null)
+  const selectedDateKey = selection?.dateKey
   const selectionSummaryId = useId()
   const selectionInstructionsId = useId()
   const selectionSummaryRef = useRef<HTMLDivElement>(null)
-  const focusSelectionRef = useRef(false)
 
   // 表示 state を「確定値 + 未確定操作列」から再構築する。呼び出し側（enqueueDayAction /
   // runTask の finally / props 再同期）が confirmedCountsRef・confirmedSkipRef・
@@ -822,36 +942,34 @@ export function HabitCalendarHeatmap({
   // （後述の focusedDateKeyByMonth 同期）で「どの月が新しく増えたか」を判定するために使う。
   const monthLabels = useMemo(() => monthList.map((month) => format(month, 'yyyy年M月', { locale: ja })), [monthList])
 
-  if (
-    selectedDateKey &&
-    (!isDateEditable(selectedDateKey, archived, todayDateKey) ||
-      !monthLabels.includes(format(parseDateKey(selectedDateKey), 'yyyy年M月', { locale: ja })))
-  ) {
-    setSelectedDateKey(null)
+  if (selectedDateKey && !isVisibleEditableDate(selectedDateKey, archived, todayDateKey, monthLabels)) {
+    setSelection(null)
   }
 
   useEffect(() => {
-    if (selectedDateKey && focusSelectionRef.current) {
-      focusSelectionRef.current = false
+    if (selection?.focusSummary) {
       selectionSummaryRef.current?.focus()
     }
-  }, [selectedDateKey])
+  }, [selection])
+
+  const getDayActionInfo = useCallback(
+    (dateKey: string): CalendarDayActionInfo => {
+      const count = counts.get(dateKey) ?? 0
+      const isSkip = skipSet.has(dateKey)
+      const periodTotal = sumEffectiveCountOverPeriod(dateKey, period, weekStartDay, (key) => counts.get(key) ?? 0)
+      return { count, isSkip, kind: getDateActionKind(count, isSkip, periodTotal >= frequency), periodTotal }
+    },
+    [counts, frequency, period, skipSet, weekStartDay]
+  )
 
   const selectDay = useCallback(
     (cell: DayCell, focusSummary: boolean) => {
       if (isCellTapDisabled(cell, archived, todayDateKey)) {
         return
       }
-      if (cell.dateKey === selectedDateKey) {
-        if (focusSummary) {
-          selectionSummaryRef.current?.focus()
-        }
-        return
-      }
-      focusSelectionRef.current = focusSummary
-      setSelectedDateKey(cell.dateKey)
+      setSelection({ dateKey: cell.dateKey, focusSummary, kind: getDayActionInfo(cell.dateKey).kind })
     },
-    [archived, selectedDateKey, todayDateKey]
+    [archived, getDayActionInfo, todayDateKey]
   )
 
   // roving tabindex: 月ごとに「現在フォーカスされている dateKey」を1つだけ保持する。
@@ -1306,52 +1424,21 @@ export function HabitCalendarHeatmap({
   // レンダーのたびに ref へ書き写す（副作用ではなく値の写しなので useEffect は使わない）。
   enqueueRestoreRef.current = enqueueRestore
 
-  const selectedDateInfo = useMemo(() => {
-    if (!selectedDateKey) {
-      return null
-    }
-    const count = counts.get(selectedDateKey) ?? 0
-    const isSkip = skipSet.has(selectedDateKey)
-    const periodTotal = sumEffectiveCountOverPeriod(
-      selectedDateKey,
-      period,
-      weekStartDay,
-      (key) => counts.get(key) ?? 0
-    )
-    const date = format(parseDateKey(selectedDateKey), 'M月d日', { locale: ja })
-    return {
-      count,
-      date,
-      isSkip,
-      kind: getDateActionKind(count, isSkip, periodTotal >= frequency),
-      periodTotal,
-    }
-  }, [counts, frequency, period, selectedDateKey, skipSet, weekStartDay])
+  const selectedDay = useMemo(() => getSelectedCalendarDay(selection, getDayActionInfo), [getDayActionInfo, selection])
 
   const applySelectedAction = useCallback(
     (event: ReactMouseEvent<HTMLButtonElement>) => {
-      if (!(selectedDateKey && selectedDateInfo)) {
+      if (!selectedDay?.canApply) {
         return
       }
-      const { count, kind, periodTotal } = selectedDateInfo
+      const { count, dateKey, kind, periodTotal } = selectedDay
       if (event.currentTarget === document.activeElement && (kind !== 'add' || periodTotal + 1 >= frequency)) {
         selectionSummaryRef.current?.focus({ preventScroll: true })
       }
-      enqueueDayAction(selectedDateKey, kind, count)
+      enqueueDayAction(dateKey, kind, count)
     },
-    [enqueueDayAction, frequency, selectedDateInfo, selectedDateKey]
+    [enqueueDayAction, frequency, selectedDay]
   )
-
-  const selectedActionLabel = selectedDateInfo
-    ? {
-        add: i18n.t('habits.calendar.addSelected'),
-        clear: i18n.t('habits.calendar.clearSelected', {
-          date: selectedDateInfo.date,
-          total: selectedDateInfo.count,
-        }),
-        removeSkip: i18n.t('habits.calendar.unskipSelected'),
-      }[selectedDateInfo.kind]
-    : null
 
   const weekdayLabels = WEEKDAY_KEYS.map((day) => i18n.t(`habits.calendar.weekdays.${day}`))
 
@@ -1382,37 +1469,13 @@ export function HabitCalendarHeatmap({
         </div>
       </div>
 
-      <div
-        aria-labelledby={selectionSummaryId}
-        className="min-h-[3.5rem] rounded-md border border-dashed p-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
-        ref={selectionSummaryRef}
-        role="region"
-        tabIndex={-1}
-      >
-        {selectedDateInfo ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p id={selectionSummaryId}>
-              {selectedDateInfo.isSkip && selectedDateInfo.count === 0
-                ? `${selectedDateInfo.date}の情報: スキップ`
-                : `${selectedDateInfo.date}の情報: ${selectedDateInfo.count}/${frequency}回${selectedDateInfo.isSkip ? '・スキップ' : ''}`}
-            </p>
-            <Button
-              aria-describedby={selectionSummaryId}
-              className="min-h-11"
-              key={`${selectedDateKey}:${selectedDateInfo.kind}`}
-              onClick={applySelectedAction}
-              size="sm"
-              variant={selectedDateInfo.kind === 'clear' ? 'destructive' : 'outline'}
-            >
-              {selectedActionLabel}
-            </Button>
-          </div>
-        ) : (
-          <p className="text-muted-foreground text-xs" id={selectionSummaryId}>
-            {i18n.t('habits.calendar.empty')}
-          </p>
-        )}
-      </div>
+      <CalendarDaySummary
+        day={selectedDay}
+        frequency={frequency}
+        onApply={applySelectedAction}
+        summaryId={selectionSummaryId}
+        summaryRef={selectionSummaryRef}
+      />
 
       <p className="sr-only" id={selectionInstructionsId}>
         {i18n.t('habits.calendar.selectDayDescription')}
@@ -1434,18 +1497,7 @@ export function HabitCalendarHeatmap({
             const disabledReasonId = disabledReason ? `habit-calendar-desc-${monthLabel}-${cell.dateKey}` : undefined
             const descriptionId = disabled ? disabledReasonId : selectionInstructionsId
             const selected = !disabled && cell.dateKey === selectedDateKey
-            const isTabStop = !disabled && cell.dateKey === focusedDateKey
             const refKey = `${monthLabel}:${cell.dateKey}`
-            // disabled セルはネイティブの disabled 属性だけでフォーカス対象から除外される。
-            // disabled な button に明示的な tabIndex（0 や -1）を与えると、一部の DOM 実装
-            // （jsdom を含む）で「disabled のはずなのに .focus() が効いてしまう」挙動になる
-            // ことが実測で確認できたため、disabled セルには tabIndex 自体を渡さない。
-            let cellTabIndex: number | undefined
-            if (disabled) {
-              cellTabIndex = undefined
-            } else {
-              cellTabIndex = isTabStop ? 0 : -1
-            }
 
             return {
               content: (
@@ -1463,7 +1515,7 @@ export function HabitCalendarHeatmap({
                     refKey={refKey}
                     registerCellRef={registerCellRef}
                     selected={selected}
-                    tabIndex={cellTabIndex}
+                    tabIndex={getCalendarCellTabIndex(disabled, cell.dateKey === focusedDateKey)}
                     weeks={weeks}
                   />
                   {disabledReason ? (
