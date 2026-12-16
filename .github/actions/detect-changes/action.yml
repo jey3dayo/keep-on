@@ -20,28 +20,19 @@ runs:
         if [ "${{ github.event_name }}" = "pull_request" ]; then
           base_ref="${{ github.event.pull_request.base.sha }}"
 
-          # フォークPRの場合のフォールバック処理
-          if ! git rev-parse --verify "$base_ref" >/dev/null 2>&1; then
-            echo "Base SHA not accessible, trying base branch: ${{ github.event.pull_request.base.ref }}"
-            base_ref="origin/${{ github.event.pull_request.base.ref }}"
-
-            # それでもダメな場合は最終フォールバック
-            if ! git rev-parse --verify "$base_ref" >/dev/null 2>&1; then
-              echo "Base branch not accessible, using HEAD~1 as fallback"
-              base_ref="HEAD~1"
-            fi
+          if [ -z "$base_ref" ] || ! changed_files=$(git diff --name-only "$base_ref..HEAD" --); then
+            echo "Pull request base unavailable; running full checks"
+            echo "docs-only=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-
-          changed_files=$(git diff --name-only "$base_ref..HEAD")
         elif [ "${{ github.event_name }}" = "merge_group" ]; then
           base_sha="${{ github.event.merge_group.base_sha }}"
           head_sha="${{ github.event.merge_group.head_sha }}"
 
-          if [ -z "$base_sha" ] || [ -z "$head_sha" ]; then
-            echo "merge_group payload missing base_sha/head_sha, falling back to HEAD~1..HEAD"
-            changed_files=$(git diff --name-only "HEAD~1..HEAD")
-          else
-            changed_files=$(git diff --name-only "$base_sha..$head_sha")
+          if [ -z "$base_sha" ] || [ -z "$head_sha" ] || ! changed_files=$(git diff --name-only "$base_sha..$head_sha" --); then
+            echo "Merge group range unavailable; running full checks"
+            echo "docs-only=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
         else
           # pushの場合はGitHubコンテキストを使用（初回コミットやshallow cloneに対応）
