@@ -159,7 +159,7 @@ function HabitIconField({ control, selectedColorValue, t }: HabitFormFieldProps)
             <div className="relative h-12 w-12" key={item.id}>
               {/* RadioGroupItem のビルトイン Indicator は表示できないため、実体は透明な overlay として重ね、見た目は下の div で維持する */}
               <RadioGroupItem
-                aria-label={item.label}
+                aria-label={t(`habits.form.icon.${item.id}`)}
                 className="peer absolute inset-0 h-12 w-12 cursor-pointer rounded-xl border-0 text-transparent [&_svg]:hidden"
                 value={item.id}
               />
@@ -274,7 +274,7 @@ function HabitColorField({ control, t }: HabitFormFieldProps) {
                   見た目の div(h-10 w-10)は変えず、透明オーバーレイだけ -inset-0.5 で 44px のタップ領域に広げる。
                   親は flex-wrap gap-3(12px) のため隣接スウォッチの当たり判定と重ならない。 */}
               <RadioGroupItem
-                aria-label={color.label}
+                aria-label={t(`habits.form.color.${color.id}`)}
                 // RadioGroupItem の基底クラスに h-4 w-4 があり、twMerge は h-*/w-* を明示指定しない限り
                 // 上書きしない。h-auto w-auto で無効化し、-inset-0.5 だけでサイズを決めさせる
                 className="peer absolute -inset-0.5 h-auto w-auto cursor-pointer rounded-full border-0 text-transparent [&_svg]:hidden"
