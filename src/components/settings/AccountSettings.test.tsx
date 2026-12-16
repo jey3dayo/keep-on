@@ -49,6 +49,23 @@ describe('AccountSettings', () => {
     expect(screen.getByRole('link', { name: 'ヘルプ' })).toHaveAttribute('href', '/help')
   })
 
+  it('確認なしでサインアウトを始めた後は、遷移前に本人が確定しても確認や破棄を繰り返さない', async () => {
+    identityMock.mockReturnValue({ isLoaded: false, userId: null })
+    queueMock.mockResolvedValueOnce([]).mockResolvedValue([queued('current')])
+    const { rerender } = render(<AccountSettings />)
+
+    requestSignOut()
+    await waitFor(() => expect(signOutMock).toHaveBeenCalledOnce())
+
+    identityMock.mockReturnValue({ isLoaded: true, userId: 'current' })
+    await act(async () => rerender(<AccountSettings />))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+    await act(async () => requestSignOut())
+    expect(queueMock).toHaveBeenCalledOnce()
+    expect(signOutMock).toHaveBeenCalledOnce()
+  })
+
   it('自分の記録だけを数え、戻ると保持し、明示的な破棄でサインアウトする', async () => {
     queueMock.mockResolvedValue([queued('current'), queued('previous'), queued()])
     render(<AccountSettings />)

@@ -1,6 +1,6 @@
 'use client'
 
-import { type MouseEvent, type ReactElement, useCallback, useEffect, useEffectEvent, useState } from 'react'
+import { type MouseEvent, type ReactElement, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
@@ -31,14 +31,26 @@ export function SignOutConfirmation({ children }: SignOutConfirmationProps) {
   const owner = isLoaded ? userId : null
   const [requested, setRequested] = useState(false)
   const [confirmation, setConfirmation] = useState<QueueConfirmation | null>(null)
+  const signOutStarted = useRef(false)
+
+  const runSignOut = useCallback(() => {
+    if (signOutStarted.current) {
+      return
+    }
+
+    signOutStarted.current = true
+    setRequested(false)
+    setConfirmation(null)
+    signOut()
+  }, [])
 
   const finishInspection = useEffectEvent((inspectedOwner: string | null, state: SignOutQueueState) => {
-    if (!requested || inspectedOwner !== owner) {
+    if (signOutStarted.current || !requested || inspectedOwner !== owner) {
       return
     }
 
     if (state.type === 'empty' && !confirmation) {
-      signOut()
+      runSignOut()
       return
     }
 
@@ -64,7 +76,9 @@ export function SignOutConfirmation({ children }: SignOutConfirmationProps) {
 
   const requestSignOut = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
-    setRequested(true)
+    if (!signOutStarted.current) {
+      setRequested(true)
+    }
   }, [])
 
   const handleOpenChange = useCallback((open: boolean) => {
@@ -106,7 +120,7 @@ export function SignOutConfirmation({ children }: SignOutConfirmationProps) {
           <AlertDialogAction
             className="bg-destructive text-white hover:bg-destructive/90"
             disabled={!currentState}
-            onClick={signOut}
+            onClick={runSignOut}
           >
             {t(currentState?.type === 'empty' ? 'settings.account.signOut' : 'settings.account.unsent.discard')}
           </AlertDialogAction>
