@@ -10,7 +10,7 @@ import { SIGN_IN_PATH } from '@/constants/auth'
 import { PERIOD_DISPLAY_NAME, PERIODS, type Period } from '@/constants/habit'
 import i18n from '@/lib/i18n-server'
 import { createRequestMeta, logInfo, logSpan, logSpanOptional } from '@/lib/logging'
-import { getCheckinCountsByDateRange, getCheckinsByUserAndDate, getTotalCheckinsByUserId } from '@/lib/queries/checkin'
+import { getCheckinCountsByDateRange, getTotalCheckinsByUserId } from '@/lib/queries/checkin'
 import { getHabitsWithProgress } from '@/lib/queries/habit'
 import { getServerDateKey } from '@/lib/server/date'
 import { getRequestTimeoutMs } from '@/lib/server/timeout'
@@ -67,7 +67,7 @@ export default async function AnalyticsPage() {
   const averageFormatter = new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
 
   // 待ち時間短縮のため集計クエリを並列実行
-  const [habits, todayCheckins, totalCheckins, checkinsByDate] = await Promise.all([
+  const [habits, totalCheckins, checkinsByDate] = await Promise.all([
     logSpan(
       'analytics.habits',
       () => getHabitsWithProgress(user.id, user.externalId, dateKey, user.weekStart),
@@ -76,7 +76,6 @@ export default async function AnalyticsPage() {
         timeoutMs,
       }
     ),
-    logSpan('analytics.checkins.today', () => getCheckinsByUserAndDate(user.id, dateKey), requestMeta, { timeoutMs }),
     logSpan('analytics.checkins.total', () => getTotalCheckinsByUserId(user.id), requestMeta, { timeoutMs }),
     logSpan(
       'analytics.checkins.range',
@@ -86,10 +85,13 @@ export default async function AnalyticsPage() {
     ),
   ])
 
+  const activityMap = new Map(checkinsByDate.map((entry) => [entry.date, entry.count]))
+  const todayCheckins = activityMap.get(dateKey) ?? 0
+
   logInfo('request.analytics:end', {
     ...requestMeta,
     habits: habits.length,
-    todayCheckins: todayCheckins.length,
+    todayCheckins,
     totalCheckins,
   })
 
@@ -114,7 +116,6 @@ export default async function AnalyticsPage() {
   })
 
   const activityDays = Array.from({ length: 7 }, (_, index) => subDays(baseDate, 6 - index))
-  const activityMap = new Map(checkinsByDate.map((entry) => [entry.date, entry.count]))
   const activityData = activityDays.map((day) => {
     const key = formatDateKey(day)
     return {
@@ -175,7 +176,7 @@ export default async function AnalyticsPage() {
               icon="check"
               label={i18n.t('analytics.stats.completedToday')}
               note={i18n.t('analytics.stats.checkins')}
-              value={numberFormatter.format(todayCheckins.length)}
+              value={numberFormatter.format(todayCheckins)}
             />
             <StatCard
               accent="text-emerald-600 dark:text-emerald-400"
