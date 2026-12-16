@@ -101,8 +101,10 @@ export function SyncIndicator() {
   let statusText: string | undefined
   if (pendingOffline === 'unavailable') {
     statusText = t('shell.offlineQueueUnavailable')
-  } else if (pendingOffline && pendingOffline > 0) {
+  } else if (typeof pendingOffline === 'number' && pendingOffline > 0) {
     statusText = t('shell.offlineQueuePending', { count: pendingOffline })
+  } else if (pendingOffline && typeof pendingOffline === 'object') {
+    statusText = t('shell.offlineQueueLastKnown', { count: pendingOffline.lastKnownCount })
   }
 
   return (

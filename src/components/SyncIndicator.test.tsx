@@ -1,6 +1,6 @@
 import '@/lib/i18n'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OFFLINE_CHECKINS_CHANGED } from '@/constants/pwa'
 import { SyncProvider } from '@/contexts/SyncContext'
 import type { QueuedCheckin } from '@/lib/pwa/offline-queue'
@@ -24,10 +24,28 @@ const indicator = (
   </SyncProvider>
 )
 
+function mockWorker({ online = true, visible = true } = {}) {
+  vi.stubGlobal('navigator', { onLine: online, serviceWorker: Object.assign(new EventTarget(), { controller: {} }) })
+  vi.stubGlobal('SyncManager', {})
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visible ? 'visible' : 'hidden')
+}
+
+async function advanceQueueTime(milliseconds: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(milliseconds)
+  })
+}
+
 describe('SyncIndicator', () => {
   beforeEach(() => {
     identityMock.mockReturnValue({ isLoaded: true, userId: 'current' })
     queueMock.mockReset()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it('端末の本人分を未送信として表示し、空になっても送信成功とは案内しない', async () => {
@@ -64,5 +82,70 @@ describe('SyncIndicator', () => {
     )
 
     await waitFor(() => expect(screen.getByRole('status')).toBeEmptyDOMElement())
+  })
+
+  it('別タブから空の合図を受けたら自分で件数を読み直す', async () => {
+    const channel = Object.assign(new EventTarget(), { close: vi.fn() })
+    vi.stubGlobal(
+      'BroadcastChannel',
+      vi.fn(function CreateChannel() {
+        return channel
+      })
+    )
+    queueMock.mockResolvedValue([queued('current')])
+    render(indicator)
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('未送信 1件'))
+
+    queueMock.mockResolvedValue([queued('current'), queued('current'), queued('previous')])
+    fireEvent(channel, new MessageEvent('message', { data: null }))
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('未送信 2件'))
+  })
+
+  it('旧Workerが何も通知せずに破棄しても、再確認中なら件数を消す', async () => {
+    vi.useFakeTimers()
+    mockWorker()
+    queueMock.mockResolvedValue([queued('current')])
+    render(indicator)
+    await advanceQueueTime(0)
+    expect(screen.getByRole('status')).toHaveTextContent('未送信 1件')
+
+    queueMock.mockResolvedValue([])
+    await advanceQueueTime(5000)
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it('旧Workerの有限再確認後は残数を最終確認値と明示する', async () => {
+    vi.useFakeTimers()
+    mockWorker()
+    queueMock.mockResolvedValue([queued('current')])
+    render(indicator)
+    await advanceQueueTime(60_000)
+
+    expect(screen.getByRole('status')).toHaveTextContent('最終確認: 未送信 1件')
+    const reads = queueMock.mock.calls.length
+    expect(reads).toBeGreaterThan(1)
+    await advanceQueueTime(60_000)
+    expect(queueMock).toHaveBeenCalledTimes(reads)
+
+    queueMock.mockResolvedValue([])
+    fireEvent(document, new Event('visibilitychange'))
+    await advanceQueueTime(0)
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
+  it.each(['offline', 'hidden', 'no-owner'])('旧Workerでも %s なら再確認を続けない', async (condition) => {
+    vi.useFakeTimers()
+    mockWorker({ online: condition !== 'offline', visible: condition !== 'hidden' })
+    if (condition === 'no-owner') {
+      identityMock.mockReturnValue({ isLoaded: false, userId: null })
+    }
+    queueMock.mockResolvedValue([queued('current')])
+
+    render(indicator)
+    await advanceQueueTime(60_000)
+
+    expect(queueMock).toHaveBeenCalledTimes(condition === 'no-owner' ? 0 : 1)
   })
 })

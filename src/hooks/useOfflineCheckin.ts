@@ -2,15 +2,11 @@
 
 import { createId } from '@paralleldrive/cuid2'
 import { useCallback, useEffect, useRef } from 'react'
-import {
-  isNonRetryableOfflineCheckinStatus,
-  OFFLINE_CHECKINS_CHANGED,
-  SW_MSG_SYNC_COMPLETE,
-  SW_SYNC_TAG,
-} from '@/constants/pwa'
+import { isNonRetryableOfflineCheckinStatus, SW_MSG_SYNC_COMPLETE, SW_SYNC_TAG } from '@/constants/pwa'
 import { useIdentity } from '@/contexts/IdentityContext'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { isAuthInterceptedResponse } from '@/lib/auth/access-intercept'
+import { notifyOfflineCheckinsChanged } from '@/lib/pwa/offline-checkin-changes'
 import {
   enqueueOfflineCheckin,
   getAllQueuedCheckins,
@@ -175,7 +171,7 @@ export function useOfflineCheckin(options: UseOfflineCheckinOptions = {}) {
       }
 
       const result = await replayQueue(userId, queuedItems)
-      window.dispatchEvent(new Event(OFFLINE_CHECKINS_CHANGED))
+      notifyOfflineCheckinsChanged()
       if (!isCancelled && (result.replayed > 0 || result.failed > 0)) {
         onReplayCompleteRef.current?.(result)
       }
@@ -207,7 +203,7 @@ export function useOfflineCheckin(options: UseOfflineCheckinOptions = {}) {
         userId: currentUserId,
       }
       await enqueueOfflineCheckin(item)
-      window.dispatchEvent(new Event(OFFLINE_CHECKINS_CHANGED))
+      notifyOfflineCheckinsChanged()
 
       // Background Sync が利用可能ならキューを SW に委譲
       // replay は isOnline effect 側で一元管理（重複実行を回避）
