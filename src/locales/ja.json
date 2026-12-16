@@ -403,6 +403,10 @@
     }
   },
   "shell": {
+    "metaDescription": "シンプルな習慣トラッキングアプリ",
+    "metaTitle": "KeepOn - 習慣トラッキング",
+    "skipToContent": "本文へスキップ",
+    "manifestDescription": "習慣トラッキングアプリ",
     "navigation": "メインナビゲーション",
     "syncing": "同期中",
     "synced": "最新",
