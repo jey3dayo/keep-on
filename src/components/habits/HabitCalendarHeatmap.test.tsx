@@ -2433,6 +2433,36 @@ describe('HabitCalendarHeatmap', () => {
       expect(description?.textContent).toBe('この日の2件を削除')
     })
 
+    it('日曜始まりで月をまたぐ週の説明は、楽観的な記録の追加と失敗時の取り消しに追随する', async () => {
+      const record = Promise.withResolvers<void>()
+      vi.mocked(addCheckinAction).mockImplementationOnce(async () => {
+        await record.promise
+        return { data: { created: false, currentCount: 0 }, ok: true }
+      })
+      renderHeatmap(
+        new Map([
+          ['2026-08-29', 2],
+          ['2026-08-30', 1],
+          ['2026-08-31', 1],
+        ]),
+        3,
+        [],
+        { months: 2, period: 'weekly', weekStartDay: 0 }
+      )
+
+      const previousWeek = screen.getByRole('button', { name: '2026年8月29日、目標3回中2回' })
+      const sameWeek = screen.getByRole('button', { name: '2026年8月31日、目標3回中1回' })
+      expect(sameWeek).toHaveAccessibleDescription('追加')
+
+      fireEvent.click(screen.getByRole('button', { name: '2026年9月1日、記録なし' }))
+
+      expect(sameWeek).toHaveAccessibleDescription('この日の1件を削除')
+      expect(previousWeek).toHaveAccessibleDescription('追加')
+
+      record.resolve()
+      await waitFor(() => expect(sameWeek).toHaveAccessibleDescription('追加'))
+    })
+
     it('スキップ日の説明は「スキップを解除」になる', () => {
       const targetDate = dateKey(2)
       renderHeatmap(new Map(), 1, [targetDate])

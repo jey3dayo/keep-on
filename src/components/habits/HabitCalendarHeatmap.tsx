@@ -235,11 +235,11 @@ function getCellDisabledReason(cell: DayCell, archived: boolean, todayDateKey: s
  * `isPeriodFull` は呼び出し元が期間合計（daily/weekly/monthly）から算出したもの。
  * 破壊的な操作（全削除）は件数を含めることで、実行前に影響範囲が分かるようにする。
  */
-function getCellActionDescription(cell: DayCell, isPeriodFull: boolean): string {
+function getCellActionDescription(cell: DayCell, isPeriodFull: (cell: DayCell) => boolean): string {
   if (cell.isSkip) {
     return 'スキップを解除'
   }
-  if (cell.count > 0 && isPeriodFull) {
+  if (cell.count > 0 && isPeriodFull(cell)) {
     return `この日の${cell.count}件を削除`
   }
   return '追加'
@@ -253,7 +253,7 @@ function getCellDescriptionText(
   cell: DayCell,
   archived: boolean,
   todayDateKey: string,
-  isPeriodFull: boolean
+  isPeriodFull: (cell: DayCell) => boolean
 ): string | null {
   if (!cell.isCurrentMonth) {
     return null
@@ -671,6 +671,10 @@ function sumEffectiveCountOverPeriod(
   getCount: (key: string) => number
 ): number {
   const { start, end } = getPeriodDateRange(dateKey, period, weekStartDay)
+  return sumEffectiveCountInRange(start, end, getCount)
+}
+
+function sumEffectiveCountInRange(start: Date, end: Date, getCount: (key: string) => number): number {
   let total = 0
   for (const day of eachDayOfInterval({ end, start })) {
     total += getCount(formatDateKey(day))
@@ -1406,6 +1410,20 @@ export function HabitCalendarHeatmap({
     )
   }, [counts, frequency, period, selectedDateKey, skipSet, weekStartDay])
 
+  const periodTotals = new Map<string, number>()
+  const isCellPeriodFull = (cell: DayCell) => {
+    if (period === 'daily') {
+      return cell.count >= frequency
+    }
+    const { start, end, startKey } = getPeriodDateRange(cell.dateKey, period, weekStartDay)
+    let total = periodTotals.get(startKey)
+    if (total === undefined) {
+      total = sumEffectiveCountInRange(start, end, (key) => counts.get(key) ?? 0)
+      periodTotals.set(startKey, total)
+    }
+    return total >= frequency
+  }
+
   const weekdayLabels = WEEKDAY_KEYS.map((day) => i18n.t(`habits.calendar.weekdays.${day}`))
 
   return (
@@ -1469,13 +1487,7 @@ export function HabitCalendarHeatmap({
         const weekRows: HabitCalendarGridCellData[][] = weeks.map((week) =>
           week.map((cell) => {
             const disabled = isCellTapDisabled(cell, archived, todayDateKey)
-            const periodTotal = sumEffectiveCountOverPeriod(
-              cell.dateKey,
-              period,
-              weekStartDay,
-              (key) => counts.get(key) ?? 0
-            )
-            const descriptionText = getCellDescriptionText(cell, archived, todayDateKey, periodTotal >= frequency)
+            const descriptionText = getCellDescriptionText(cell, archived, todayDateKey, isCellPeriodFull)
             const descriptionId = descriptionText ? `habit-calendar-desc-${monthLabel}-${cell.dateKey}` : undefined
             const isTabStop = !disabled && cell.dateKey === focusedDateKey
             const refKey = `${monthLabel}:${cell.dateKey}`
