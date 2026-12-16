@@ -22,7 +22,7 @@ const HabitActionDrawer = dynamic(
 )
 
 interface HabitListViewProps {
-  archiveRetry?: { pending: boolean; run: () => void }
+  archiveRetry?: { pending: boolean; run: () => void; syncing: boolean }
   completedHabitIds: Set<string>
   filteredHabits: HabitWithProgress[]
   habits: HabitWithProgress[]
@@ -152,19 +152,19 @@ export function HabitListView({
         <PeriodSegmentedControl onChange={onPeriodChange} value={periodFilter} />
 
         <div className="space-y-3">
-          {visibleArchiveRetry && (
+          {visibleArchiveRetry !== undefined && (
             <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/60 p-6 text-center">
               <p className="font-semibold text-foreground" role="status">
                 {t('habits.list.archiveUnavailable')}
               </p>
               <Button
                 aria-busy={visibleArchiveRetry.pending}
-                disabled={visibleArchiveRetry.pending}
+                disabled={visibleArchiveRetry.pending || visibleArchiveRetry.syncing}
                 onClick={visibleArchiveRetry.run}
                 type="button"
                 variant="outline"
               >
-                {t('recovery.retry')}
+                {visibleArchiveRetry.syncing ? t('habits.list.archiveWaitingForSync') : t('recovery.retry')}
               </Button>
             </div>
           )}

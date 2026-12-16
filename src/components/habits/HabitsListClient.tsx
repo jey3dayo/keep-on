@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useMemo, useState, useTransition } from 'react'
+import { useSyncContext } from '@/contexts/SyncContext'
 import { useDashboardStats } from '@/hooks/use-dashboard-stats'
 import { useHabitCheckinQueue } from '@/hooks/useHabitCheckinQueue'
 import type { HabitWithProgress } from '@/types/habit'
@@ -16,6 +17,7 @@ interface HabitsListClientProps {
 
 export function HabitsListClient({ archivedUnavailable, habits, todayLabel }: HabitsListClientProps) {
   const router = useRouter()
+  const { hasPendingSync, isSyncing } = useSyncContext()
   const [retryingArchive, startArchiveRetry] = useTransition()
   const [periodFilter, setPeriodFilter] = useState<HabitsPeriodFilter>('all')
   const {
@@ -58,12 +60,17 @@ export function HabitsListClient({ archivedUnavailable, habits, todayLabel }: Ha
   }, [router])
 
   const retryArchive = useCallback(() => {
+    if (hasPendingSync() || retryingArchive) {
+      return
+    }
     startArchiveRetry(() => router.refresh())
-  }, [router])
+  }, [hasPendingSync, retryingArchive, router])
 
   return (
     <HabitListView
-      archiveRetry={archivedUnavailable ? { pending: retryingArchive, run: retryArchive } : undefined}
+      archiveRetry={
+        archivedUnavailable ? { pending: retryingArchive, run: retryArchive, syncing: isSyncing } : undefined
+      }
       completedHabitIds={completedHabitIds}
       filteredHabits={filteredHabits}
       habits={optimisticHabits}

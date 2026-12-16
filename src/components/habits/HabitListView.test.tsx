@@ -1,10 +1,13 @@
 import '@/lib/i18n'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { SyncProvider, useSyncContext } from '@/contexts/SyncContext'
 import type { HabitWithProgress } from '@/types/habit'
 import { PeriodSegmentedControl } from './HabitListView'
 import { HabitsListClient } from './HabitsListClient'
+
+const refresh = vi.hoisted(() => vi.fn())
 
 vi.mock('next/dynamic', () => ({
   default: () => () => null,
@@ -24,7 +27,7 @@ vi.mock('@/hooks/useHabitCheckinQueue', () => ({
 }))
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), refresh }),
 }))
 
 const createHabit = (overrides: Partial<HabitWithProgress> = {}): HabitWithProgress => ({
@@ -58,10 +61,52 @@ const habits = [
   }),
 ]
 
+function SyncControls() {
+  const { endSync, startSync } = useSyncContext()
+
+  return (
+    <>
+      <button onClick={() => startSync('test-checkin')} type="button">
+        fixture start
+      </button>
+      <button onClick={() => endSync('test-checkin')} type="button">
+        fixture end
+      </button>
+    </>
+  )
+}
+
 describe('HabitsListClient', () => {
+  it('チェックインの開始直後は描画が追いつく前でも再取得せず、反映後に再試行できる', async () => {
+    refresh.mockClear()
+    const user = userEvent.setup()
+    render(
+      <>
+        <SyncControls />
+        <HabitsListClient archivedUnavailable habits={habits} todayLabel="2026年3月1日" />
+      </>,
+      { wrapper: SyncProvider }
+    )
+    await user.click(screen.getByRole('radio', { name: 'アーカイブ済み' }))
+    const retry = screen.getByRole('button', { name: '再試行' })
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'fixture start' }))
+      expect(retry).toBeEnabled()
+      fireEvent.click(retry)
+    })
+
+    expect(screen.getByRole('button', { name: '記録を反映中…' })).toBeDisabled()
+    expect(refresh).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'fixture end' }))
+    await user.click(screen.getByRole('button', { name: '再試行' }))
+    expect(refresh).toHaveBeenCalledOnce()
+  })
+
   it('すべてではアクティブな習慣だけを表示し、アーカイブ済みフィルターではアーカイブ済みだけを表示する', async () => {
     const user = userEvent.setup()
-    render(<HabitsListClient habits={habits} todayLabel="2026年3月1日" />)
+    render(<HabitsListClient habits={habits} todayLabel="2026年3月1日" />, { wrapper: SyncProvider })
 
     expect(screen.getByRole('heading', { name: '読書' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'アーカイブした運動' })).not.toBeInTheDocument()
@@ -74,7 +119,7 @@ describe('HabitsListClient', () => {
 
   it('アーカイブ済み行で未集計の進捗・連続記録と増減ボタンを表示しない', async () => {
     const user = userEvent.setup()
-    render(<HabitsListClient habits={habits} todayLabel="2026年3月1日" />)
+    render(<HabitsListClient habits={habits} todayLabel="2026年3月1日" />, { wrapper: SyncProvider })
 
     await user.click(screen.getByRole('radio', { name: 'アーカイブ済み' }))
 

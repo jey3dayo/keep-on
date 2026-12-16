@@ -2,6 +2,7 @@ import '@/lib/i18n'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
+import { SyncProvider } from '@/contexts/SyncContext'
 import { getArchivedHabits } from '@/lib/queries/habit'
 import type { HabitWithProgress } from '@/types/habit'
 import HabitsPage from './page'
@@ -53,7 +54,7 @@ it('アーカイブ取得失敗を空一覧にせず、同じタブで再試行�
   timeout.name = 'TimeoutError'
   vi.mocked(getArchivedHabits).mockRejectedValueOnce(timeout).mockResolvedValueOnce([])
 
-  const { rerender } = render(await HabitsPage())
+  const { rerender } = render(await HabitsPage(), { wrapper: SyncProvider })
   expect(screen.queryByRole('button', { name: '再試行' })).not.toBeInTheDocument()
 
   await user.click(screen.getByRole('radio', { name: 'アーカイブ済み' }))
