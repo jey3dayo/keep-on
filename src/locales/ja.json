@@ -438,7 +438,8 @@
     "manifestDescription": "習慣トラッキングアプリ",
     "navigation": "メインナビゲーション",
     "syncing": "同期中",
-    "synced": "最新",
+    "offlineQueuePending": "未送信 {{count}}件",
+    "offlineQueueUnavailable": "未送信数を確認できません",
     "mode": "{{label}}モード中",
     "color": "{{name}} テーマ"
   },

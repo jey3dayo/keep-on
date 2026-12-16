@@ -5,12 +5,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SYNC_INDICATOR_DELAY_MS, SYNC_INDICATOR_MIN_DISPLAY_MS } from '@/constants/sync'
 import { useSyncContext } from '@/contexts/SyncContext'
+import { useOfflineCheckinCount } from '@/hooks/useOfflineCheckinCount'
+import { cn } from '@/lib/utils'
 
 const FADE_MS = 150
 
 export function SyncIndicator() {
   const { t } = useTranslation()
   const { isSyncing } = useSyncContext()
+  const pendingOffline = useOfflineCheckinCount()
   const [showSyncIcon, setShowSyncIcon] = useState(false)
   const [shouldRender, setShouldRender] = useState(false)
   const [entered, setEntered] = useState(false)
@@ -95,17 +98,32 @@ export function SyncIndicator() {
     []
   )
 
+  let statusText: string | undefined
+  if (pendingOffline === 'unavailable') {
+    statusText = t('shell.offlineQueueUnavailable')
+  } else if (pendingOffline && pendingOffline > 0) {
+    statusText = t('shell.offlineQueuePending', { count: pendingOffline })
+  }
+
   return (
     <div
       aria-atomic="true"
-      aria-label={showSyncIcon ? t('shell.syncing') : t('shell.synced')}
+      aria-label={!statusText && showSyncIcon ? t('shell.syncing') : undefined}
       aria-live="polite"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground/80"
+      className={cn(
+        'flex h-9 shrink-0 items-center justify-center text-foreground/80',
+        statusText ? 'whitespace-nowrap px-1 font-medium text-xs' : 'w-9 rounded-full'
+      )}
       role="status"
     >
-      {shouldRender ? (
-        <CloudUpload className="surface-fade h-5 w-5" data-entered={entered ? 'true' : undefined} />
-      ) : null}
+      {statusText ??
+        (shouldRender ? (
+          <CloudUpload
+            aria-hidden="true"
+            className="surface-fade h-5 w-5"
+            data-entered={entered ? 'true' : undefined}
+          />
+        ) : null)}
     </div>
   )
 }
