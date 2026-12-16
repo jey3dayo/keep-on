@@ -43,13 +43,14 @@ function TabItem({ item, pathname }: { item: NavItem; pathname: string }) {
  * layout.tsx の変数も揃えること。
  */
 export function MobileTabBar() {
+  const { t } = useTranslation()
   const pathname = usePathname()
   // ヘルプはデスクトップの二次ナビに残し、モバイルは主要4タブの横幅と見つけやすさを優先する。
   const items = [...NAV_ITEMS.main, ...NAV_ITEMS.secondary].filter((item) => item.url !== '/help')
 
   return (
     <nav
-      aria-label="メインナビゲーション"
+      aria-label={t('shell.navigation')}
       className="absolute inset-x-0 bottom-0 z-30 flex border-border/50 border-t bg-background/50 pb-[env(safe-area-inset-bottom)] backdrop-blur-md supports-[backdrop-filter]:bg-background/30 md:hidden"
     >
       {items.map((item) => (
