@@ -440,8 +440,8 @@
       "updated": "週の開始日を更新しました",
       "title": "週の開始日",
       "description": "カレンダー表示と週次集計の基準を変更します。",
-      "mondayDescription": "週次集計を月曜起点で計算します。",
-      "sundayDescription": "カレンダー表示に合わせた週の区切りです。",
+      "mondayDescription": "カレンダーと週次集計を月曜日から始めます。",
+      "sundayDescription": "カレンダーと週次集計を日曜日から始めます。",
       "monday": "月曜日",
       "sunday": "日曜日"
     },

@@ -2386,26 +2386,28 @@ describe('HabitCalendarHeatmap', () => {
       expect(cell).toHaveFocus()
     })
 
-    it('Home キーで現在の週の最初の操作可能日へフォーカスが移る', () => {
-      renderHeatmap(new Map(), 3)
-      // dateKey(5)=Sept10（木）は Sept7（月）〜Sept13（日）の週に属し、全日が過去日で有効
-      const cell = screen.getByTitle(dateKey(5))
-      cell.focus()
+    it.each([
+      { end: '2026-09-12', firstWeekday: '日', monthStartColumn: 2, start: '2026-09-06', weekStartDay: 0 as const },
+      { end: '2026-09-13', firstWeekday: '月', monthStartColumn: 1, start: '2026-09-07', weekStartDay: 1 as const },
+    ])(
+      '$firstWeekday 曜始まりで月初の列と Home / End の移動先が一致する',
+      ({ firstWeekday, monthStartColumn, start, end, weekStartDay }) => {
+        renderHeatmap(new Map(), 3, [], { period: 'weekly', weekStartDay })
+        const firstWeek = screen.getAllByRole('row')[1]
 
-      fireEvent.keyDown(cell, { key: 'Home' })
+        expect(screen.getAllByRole('columnheader')[0]).toHaveTextContent(firstWeekday)
+        expect(within(firstWeek).getAllByRole('gridcell')[monthStartColumn]).toContainElement(
+          screen.getByTitle('2026-09-01')
+        )
 
-      expect(screen.getByTitle(dateKey(8))).toHaveFocus() // Sept7（月）
-    })
-
-    it('End キーで現在の週の最後の操作可能日へフォーカスが移る', () => {
-      renderHeatmap(new Map(), 3)
-      const cell = screen.getByTitle(dateKey(5))
-      cell.focus()
-
-      fireEvent.keyDown(cell, { key: 'End' })
-
-      expect(screen.getByTitle(dateKey(2))).toHaveFocus() // Sept13（日）
-    })
+        const cell = screen.getByTitle('2026-09-10')
+        cell.focus()
+        fireEvent.keyDown(cell, { key: 'Home' })
+        expect(screen.getByTitle(start)).toHaveFocus()
+        fireEvent.keyDown(screen.getByTitle(start), { key: 'End' })
+        expect(screen.getByTitle(end)).toHaveFocus()
+      }
+    )
 
     it('矢印キー・Home・End では addCheckinAction / clearCheckinAction / removeSkipAction が呼ばれない', () => {
       const targetDate = dateKey(1)
