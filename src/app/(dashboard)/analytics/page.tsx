@@ -4,12 +4,22 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Button } from '@/components/basics/Button'
 import { Icon, type IconName } from '@/components/basics/Icon'
+import { HabitProgressLoadFailure } from '@/components/habits/HabitProgressLoadFailure'
 import { PageShell } from '@/components/PageShell'
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { SIGN_IN_PATH } from '@/constants/auth'
 import { PERIOD_DISPLAY_NAME, PERIODS, type Period } from '@/constants/habit'
 import i18n from '@/lib/i18n-server'
-import { createRequestMeta, logInfo, logSpan, logSpanOptional } from '@/lib/logging'
+import {
+  createRequestMeta,
+  formatError,
+  isDatabaseError,
+  isTimeoutError,
+  logInfo,
+  logSpan,
+  logSpanOptional,
+  logWarn,
+} from '@/lib/logging'
 import { getCheckinCountsByDateRange, getTotalCheckinsByUserId } from '@/lib/queries/checkin'
 import { getHabitsWithProgress } from '@/lib/queries/habit'
 import { getServerDateKey } from '@/lib/server/date'
@@ -67,7 +77,7 @@ export default async function AnalyticsPage() {
   const averageFormatter = new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
 
   // 待ち時間短縮のため集計クエリを並列実行
-  const [habits, totalCheckins, checkinsByDate] = await Promise.all([
+  const results = await Promise.all([
     logSpan(
       'analytics.habits',
       () => getHabitsWithProgress(user.id, user.externalId, dateKey, user.weekStart),
@@ -83,8 +93,19 @@ export default async function AnalyticsPage() {
       requestMeta,
       { timeoutMs }
     ),
-  ])
+  ]).catch((error: unknown) => {
+    if (!(isDatabaseError(error) || isTimeoutError(error))) {
+      throw error
+    }
+    logWarn('analytics.data:unavailable', { ...requestMeta, error: formatError(error) })
+    return null
+  })
 
+  if (!results) {
+    return <HabitProgressLoadFailure />
+  }
+
+  const [habits, totalCheckins, checkinsByDate] = results
   const activityMap = new Map(checkinsByDate.map((entry) => [entry.date, entry.count]))
   const todayCheckins = activityMap.get(dateKey) ?? 0
 

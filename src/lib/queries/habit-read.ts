@@ -195,14 +195,14 @@ export async function getHabitsWithProgress(
   const dateKey = formatDateKey(baseDate)
 
   const cacheSnapshot = preloadedSnapshot === undefined ? await getHabitsCacheSnapshot(userId) : preloadedSnapshot
-  let staleSnapshot: typeof cacheSnapshot | null = null
+  const matchingSnapshot = cacheSnapshot?.dateKey === dateKey ? cacheSnapshot : null
+
+  if (matchingSnapshot && matchingSnapshot.staleAt === undefined) {
+    logInfo('getHabitsWithProgress:cache-hit', { dateKey, userId })
+    return matchingSnapshot.habits
+  }
 
   if (cacheSnapshot) {
-    if (cacheSnapshot.staleAt === undefined && cacheSnapshot.dateKey === dateKey) {
-      logInfo('getHabitsWithProgress:cache-hit', { dateKey, userId })
-      return cacheSnapshot.habits
-    }
-    staleSnapshot = cacheSnapshot
     logInfo('habit-cache:stale', {
       cachedDateKey: cacheSnapshot.dateKey,
       reason: cacheSnapshot.staleAt === undefined ? 'date-key' : 'invalidated',
@@ -333,20 +333,20 @@ export async function getHabitsWithProgress(
 
     return habitsWithProgress
   } catch (error) {
-    if (staleSnapshot && isDatabaseError(error)) {
+    if (matchingSnapshot && isDatabaseError(error)) {
       logWarn('getHabitsWithProgress:stale-fallback', {
-        cachedDateKey: staleSnapshot.dateKey,
+        cachedDateKey: matchingSnapshot.dateKey,
         error: formatError(error),
         requestedDateKey: dateKey,
         userId,
       })
       captureException(error, {
-        cachedDateKey: staleSnapshot.dateKey,
+        cachedDateKey: matchingSnapshot.dateKey,
         operation: 'getHabitsWithProgress:stale-fallback',
         requestedDateKey: dateKey,
         userId,
       })
-      return staleSnapshot.habits
+      return matchingSnapshot.habits
     }
     throw error
   }

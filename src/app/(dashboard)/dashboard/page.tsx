@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { HabitProgressLoadFailure } from '@/components/habits/HabitProgressLoadFailure'
 import { SIGN_IN_PATH } from '@/constants/auth'
 import { getHabitsCacheSnapshot } from '@/lib/cache/habit-cache'
 import { withDbRetry } from '@/lib/db-retry'
@@ -19,7 +20,6 @@ import { getRequestTimeoutMs } from '@/lib/server/timeout'
 import { syncUser } from '@/lib/user'
 import { formatDateKey, formatDateLabel, parseDateKey } from '@/lib/utils/date'
 import type { HabitWithProgress } from '@/types/habit'
-import { DashboardLoadFailure } from './DashboardLoadFailure'
 import { DashboardWrapper } from './DashboardWrapper'
 
 export const metadata: Metadata = {
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
         error: formatError(error),
         requestedDateKey: dateKey,
       })
-      return <DashboardLoadFailure previousDateLabel={previousDateLabel} />
+      return <HabitProgressLoadFailure previousDateLabel={previousDateLabel} />
     }
 
     logWarn('dashboard.habits:stale-fallback', {

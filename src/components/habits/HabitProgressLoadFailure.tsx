@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/basics/Button'
 import { PageShell } from '@/components/PageShell'
 
-interface DashboardLoadFailureProps {
+interface HabitProgressLoadFailureProps {
   previousDateLabel?: string
 }
 
-export function DashboardLoadFailure({ previousDateLabel }: DashboardLoadFailureProps) {
+export function HabitProgressLoadFailure({ previousDateLabel }: HabitProgressLoadFailureProps) {
   const { t } = useTranslation()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
