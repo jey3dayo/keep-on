@@ -9,14 +9,7 @@ import { SyncProvider } from '@/contexts/SyncContext'
 import { useOfflineCheckin } from '@/hooks/useOfflineCheckin'
 import { appToast } from '@/lib/utils/toast'
 import type { HabitWithProgress } from '@/types/habit'
-import type { User } from '@/types/user'
 import { DashboardWrapper } from './DashboardWrapper'
-
-// DesktopDashboard は md:hidden の兄弟要素と重複するテキストを生むため、
-// テストの関心事（DashboardWrapper が渡す挙動）に無関係な描画をゼロにする
-vi.mock('@/components/streak/DesktopDashboard', () => ({
-  DesktopDashboard: () => null,
-}))
 
 // StreakDashboard を「DashboardWrapper が渡す props をそのまま呼び出せる」最小ハーネスに差し替える。
 // これにより DashboardWrapper 自体の挙動（楽観的更新・キュー・ロールバック）だけを検証できる。
@@ -120,20 +113,10 @@ const baseHabit: HabitWithProgress = {
   userId: 'user-1',
 }
 
-const mockUser: User = {
-  createdAt: new Date('2025-01-01T00:00:00.000Z'),
-  dayStartHour: 24,
-  email: 'test@example.com',
-  externalId: 'access-sub-1',
-  id: 'user-1',
-  updatedAt: new Date('2025-01-01T00:00:00.000Z'),
-  weekStart: 'sunday',
-}
-
 function renderDashboard(habits: HabitWithProgress[]) {
   return render(
     <SyncProvider>
-      <DashboardWrapper habits={habits} todayLabel="今日" user={mockUser} />
+      <DashboardWrapper habits={habits} todayLabel="今日" />
     </SyncProvider>
   )
 }

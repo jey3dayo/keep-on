@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { storybookToast } from '@/lib/storybook'
 import type { HabitWithProgress } from '@/types/habit'
-import { DesktopDashboard } from './DesktopDashboard'
+import { StreakDashboard } from './StreakDashboard'
 
 const meta = {
-  component: DesktopDashboard,
+  component: StreakDashboard,
   decorators: [
     (Story) => (
       <div className="min-h-screen bg-background">
@@ -16,8 +16,8 @@ const meta = {
     layout: 'fullscreen',
   },
   tags: ['autodocs'],
-  title: 'Streak/DesktopDashboard',
-} satisfies Meta<typeof DesktopDashboard>
+  title: 'Streak/StreakDashboard',
+} satisfies Meta<typeof StreakDashboard>
 
 export default meta
 type Story = StoryObj<typeof meta>
@@ -66,16 +66,6 @@ const habits = [
   }),
 ]
 
-const user = {
-  createdAt: new Date('2025-01-01'),
-  dayStartHour: 24 as const,
-  email: 'demo@example.com',
-  externalId: 'access-1',
-  id: 'user-1',
-  updatedAt: new Date('2025-01-28'),
-  weekStart: 'monday' as const,
-}
-
 export const Default: Story = {
   args: {
     habits,
@@ -88,7 +78,6 @@ export const Default: Story = {
       return Promise.resolve()
     },
     todayLabel: '1月29日（木）',
-    user,
   },
 }
 
@@ -98,7 +87,6 @@ export const Empty: Story = {
     onAddCheckin: () => Promise.resolve(),
     onRemoveCheckin: () => Promise.resolve(),
     todayLabel: '1月29日（木）',
-    user,
   },
 }
 

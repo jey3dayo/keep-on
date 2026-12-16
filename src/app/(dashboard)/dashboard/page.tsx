@@ -79,5 +79,5 @@ export default async function DashboardPage() {
     habits: habits.length,
   })
 
-  return <DashboardWrapper habits={habits} todayLabel={todayLabel} user={user} />
+  return <DashboardWrapper habits={habits} todayLabel={todayLabel} />
 }

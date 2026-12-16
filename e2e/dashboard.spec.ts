@@ -11,9 +11,10 @@ import { expect, test } from '@playwright/test'
  */
 
 test.describe('authenticated navigation', () => {
-  test('reaches /dashboard and shows the dashboard title', async ({ page }) => {
+  test('reaches /dashboard and shows a single habit carousel', async ({ page }) => {
     await page.goto('/dashboard')
 
+    await expect(page.getByRole('group', { includeHidden: true, name: '習慣ページ' })).toHaveCount(1)
     await expect(page.locator('header').getByRole('heading', { level: 1, name: 'ダッシュボード' })).toBeVisible()
   })
 
