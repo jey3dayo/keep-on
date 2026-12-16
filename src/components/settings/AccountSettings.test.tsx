@@ -8,7 +8,7 @@ import { AccountSettings } from './AccountSettings'
 const { identityMock, queueMock, signOutMock } = vi.hoisted(() => ({
   identityMock: vi.fn(),
   queueMock: vi.fn<() => Promise<QueuedCheckin[]>>(),
-  signOutMock: vi.fn(),
+  signOutMock: vi.fn<() => Promise<void>>(),
 }))
 
 vi.mock('@/contexts/IdentityContext', () => ({ useIdentity: identityMock }))
@@ -33,7 +33,7 @@ function requestSignOut() {
 
 describe('AccountSettings', () => {
   beforeEach(() => {
-    signOutMock.mockClear()
+    signOutMock.mockReset().mockResolvedValue(undefined)
     queueMock.mockReset()
     identityMock.mockReturnValue({ isLoaded: true, userId: 'current' })
   })
@@ -49,7 +49,9 @@ describe('AccountSettings', () => {
     expect(screen.getByRole('link', { name: 'ヘルプ' })).toHaveAttribute('href', '/help')
   })
 
-  it('確認なしでサインアウトを始めた後は、遷移前に本人が確定しても確認や破棄を繰り返さない', async () => {
+  it('サインアウトの遷移が中止されたら、自分で押し直したときだけ確認からやり直せる', async () => {
+    const redirectAttempt = Promise.withResolvers<void>()
+    signOutMock.mockReturnValueOnce(redirectAttempt.promise)
     identityMock.mockReturnValue({ isLoaded: false, userId: null })
     queueMock.mockResolvedValueOnce([]).mockResolvedValue([queued('current')])
     const { rerender } = render(<AccountSettings />)
@@ -64,6 +66,16 @@ describe('AccountSettings', () => {
     await act(async () => requestSignOut())
     expect(queueMock).toHaveBeenCalledOnce()
     expect(signOutMock).toHaveBeenCalledOnce()
+
+    await act(async () => redirectAttempt.resolve())
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+    requestSignOut()
+    const retry = await screen.findByRole('alertdialog')
+    expect(retry).toHaveTextContent('未送信の記録が1件')
+    expect(signOutMock).toHaveBeenCalledOnce()
+    fireEvent.click(within(retry).getByRole('button', { name: '破棄してサインアウト' }))
+    expect(signOutMock).toHaveBeenCalledTimes(2)
   })
 
   it('自分の記録だけを数え、戻ると保持し、明示的な破棄でサインアウトする', async () => {

@@ -52,7 +52,7 @@ async function purgeThenRedirect(): Promise<void> {
 }
 
 /** Access 遷移前に、現在ユーザーのローカル identity・キャッシュ・オフラインキューを破棄する。 */
-export function signOut(): void {
+export function signOut(): Promise<void> {
   clearLocalIdentityCache()
-  purgeThenRedirect().catch(() => undefined)
+  return purgeThenRedirect().catch(() => undefined)
 }

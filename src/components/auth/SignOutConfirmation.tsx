@@ -29,28 +29,39 @@ export function SignOutConfirmation({ children }: SignOutConfirmationProps) {
   const { t } = useTranslation()
   const { isLoaded, userId } = useIdentity()
   const owner = isLoaded ? userId : null
-  const [requested, setRequested] = useState(false)
+  const [request, setRequest] = useState<symbol | null>(null)
   const [confirmation, setConfirmation] = useState<QueueConfirmation | null>(null)
-  const signOutStarted = useRef(false)
+  const activeRequest = useRef<symbol | null>(null)
+  const submitting = useRef(false)
 
-  const runSignOut = useCallback(() => {
-    if (signOutStarted.current) {
-      return
-    }
-
-    signOutStarted.current = true
-    setRequested(false)
+  const clearRequest = useCallback(() => {
+    activeRequest.current = null
+    setRequest(null)
     setConfirmation(null)
-    signOut()
   }, [])
 
-  const finishInspection = useEffectEvent((inspectedOwner: string | null, state: SignOutQueueState) => {
-    if (signOutStarted.current || !requested || inspectedOwner !== owner) {
+  const runSignOut = useCallback(
+    (token: symbol) => {
+      if (activeRequest.current !== token || submitting.current) {
+        return
+      }
+
+      submitting.current = true
+      clearRequest()
+      signOut().finally(() => {
+        submitting.current = false
+      })
+    },
+    [clearRequest]
+  )
+
+  const finishInspection = useEffectEvent((token: symbol, inspectedOwner: string | null, state: SignOutQueueState) => {
+    if (activeRequest.current !== token || inspectedOwner !== owner) {
       return
     }
 
     if (state.type === 'empty' && !confirmation) {
-      runSignOut()
+      runSignOut(token)
       return
     }
 
@@ -58,38 +69,47 @@ export function SignOutConfirmation({ children }: SignOutConfirmationProps) {
   })
 
   useEffect(() => {
-    if (!requested) {
+    if (!request) {
       return
     }
 
     let active = true
     inspectSignOutQueue(owner).then((state) => {
       if (active) {
-        finishInspection(owner, state)
+        finishInspection(request, owner, state)
       }
     })
 
     return () => {
       active = false
     }
-  }, [owner, requested])
+  }, [owner, request])
 
   const requestSignOut = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
-    if (!signOutStarted.current) {
-      setRequested(true)
+    if (!(activeRequest.current || submitting.current)) {
+      const token = Symbol('sign-out request')
+      activeRequest.current = token
+      setRequest(token)
     }
   }, [])
 
-  const handleOpenChange = useCallback((open: boolean) => {
-    if (!open) {
-      setRequested(false)
-      setConfirmation(null)
-    }
-  }, [])
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open) {
+        clearRequest()
+      }
+    },
+    [clearRequest]
+  )
 
   const currentState = confirmation?.owner === owner ? confirmation.state : undefined
-  const isChecking = requested && !currentState
+  const confirmSignOut = useCallback(() => {
+    if (request && currentState) {
+      runSignOut(request)
+    }
+  }, [request, currentState, runSignOut])
+  const isChecking = request !== null && !currentState
   let description: string
   switch (currentState?.type) {
     case 'pending':
@@ -120,7 +140,7 @@ export function SignOutConfirmation({ children }: SignOutConfirmationProps) {
           <AlertDialogAction
             className="bg-destructive text-white hover:bg-destructive/90"
             disabled={!currentState}
-            onClick={runSignOut}
+            onClick={confirmSignOut}
           >
             {t(currentState?.type === 'empty' ? 'settings.account.signOut' : 'settings.account.unsent.discard')}
           </AlertDialogAction>
