@@ -1,7 +1,7 @@
 'use client'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import { Check, ChevronLeft, Clock } from 'lucide-react'
+import { Check, ChevronLeft, Clock, LoaderCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import type { Control, Resolver } from 'react-hook-form'
@@ -82,6 +82,8 @@ function HabitFormHeader({
         {isEdit ? t('habits.form.titleEdit') : t('habits.form.titleNew')}
       </h2>
       <Button
+        aria-busy={isSaving || undefined}
+        aria-label={isSaving ? t('habits.form.saving') : undefined}
         className={cn(
           // 「戻る」と同じ理由でエキスパンダを使う（min-h-11 だと header 高さが 44px→68px に伸びる）。
           // inset-x-2 は「保存」(全角2文字 ≒ 28px)を 44px に届かせるための横方向の確保
@@ -419,6 +421,7 @@ export function HabitFormServer({
   const { t } = useTranslation()
   const router = useRouter()
   const [isSaving, setIsSaving] = useState(false)
+  const [saveUnconfirmed, setSaveUnconfirmed] = useState(false)
   const resolvedSubmitLabel = submitLabel ?? t('habits.form.save')
 
   // 初期値を設定（メモ化して不要な再計算を防ぐ）
@@ -448,20 +451,26 @@ export function HabitFormServer({
   )
   const SelectedIconComponent = getIconById(watchedIcon || DEFAULT_HABIT_ICON).icon
   const currentPeriod = getPeriodById(watchedPeriod || DEFAULT_HABIT_PERIOD)
-  const submitContent = isSaving ? <Check className="h-5 w-5" /> : resolvedSubmitLabel
+  const submitContent = isSaving ? (
+    <LoaderCircle aria-hidden="true" className="h-5 w-5 motion-safe:animate-spin" />
+  ) : (
+    resolvedSubmitLabel
+  )
 
   const handleBack = useCallback(() => router.back(), [router])
   const handleDefaultSubmit = useCallback(
     async (data: FormValues) => {
-      setIsSaving(true)
-
+      setSaveUnconfirmed(false)
       const formData = buildHabitFormData(data)
-      // HabitPresetの場合は新規作成、既存のHabitの場合は更新
-      const result = isEdit
-        ? await updateHabitAction((initialData as Habit | HabitWithProgress).id, formData)
-        : await createHabit(formData)
-
-      setIsSaving(false)
+      let result: Awaited<ReturnType<typeof createHabit | typeof updateHabitAction>>
+      try {
+        result = isEdit
+          ? await updateHabitAction((initialData as Habit | HabitWithProgress).id, formData)
+          : await createHabit(formData)
+      } catch {
+        setSaveUnconfirmed(true)
+        return
+      }
 
       if (result.ok) {
         toast.success(isEdit ? t('habits.form.toast.updateSuccessTitle') : t('habits.form.toast.createSuccessTitle'), {
@@ -486,13 +495,13 @@ export function HabitFormServer({
   )
   const handleSubmit = useCallback(
     async (data: FormValues) => {
-      if (!onSubmit) {
-        await handleDefaultSubmit(data)
-        return
-      }
       setIsSaving(true)
       try {
-        await onSubmit(data)
+        if (onSubmit) {
+          await onSubmit(data)
+        } else {
+          await handleDefaultSubmit(data)
+        }
       } finally {
         setIsSaving(false)
       }
@@ -518,6 +527,11 @@ export function HabitFormServer({
       )}
 
       <form className={hideHeader ? 'space-y-8 px-4 py-2' : 'space-y-8 px-4 py-6'} onSubmit={handleFormSubmit}>
+        {saveUnconfirmed ? (
+          <p className="rounded-xl border border-border bg-muted px-3 py-2 text-foreground text-sm" role="alert">
+            {t('habits.form.saveUnconfirmed')}
+          </p>
+        ) : null}
         {/* Icon Preview */}
         <HabitIconPreview backgroundColor={selectedColorValue} IconComponent={SelectedIconComponent} />
 
@@ -548,6 +562,8 @@ export function HabitFormServer({
         {hideHeader ? (
           <div className="sticky bottom-0 mt-8 bg-background pt-2 pb-4">
             <Button
+              aria-busy={isSaving || undefined}
+              aria-label={isSaving ? t('habits.form.saving') : undefined}
               className="w-full"
               disabled={!watchedName?.trim() || isSaving}
               onClick={handleFormSubmit}
