@@ -5,6 +5,7 @@ on:
   merge_group:
   push:
     branches: [main]
+    paths: ['**']
   workflow_dispatch:
 
 permissions:
