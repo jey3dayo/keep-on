@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { Button } from '@/components/basics/Button'
 import { Icon } from '@/components/basics/Icon'
+import { HabitProgressLoadFailure } from '@/components/habits/HabitProgressLoadFailure'
 import { HabitsListClient } from '@/components/habits/HabitsListClient'
 import { PageShell } from '@/components/PageShell'
 import { SIGN_IN_PATH } from '@/constants/auth'
@@ -70,8 +71,7 @@ export default async function HabitsPage() {
   const todayLabel = formatDateLabel(parseDateKey(dateKey))
 
   const cacheSnapshot = await getHabitsCacheSnapshot(user.id)
-  const isStale = cacheSnapshot && (cacheSnapshot.staleAt !== undefined || cacheSnapshot.dateKey !== dateKey)
-  const staleHabits = isStale ? cacheSnapshot.habits : null
+  const todaySnapshot = cacheSnapshot?.dateKey === dateKey ? cacheSnapshot : null
 
   const [activeHabitsResult, archivedHabitsResult] = await Promise.allSettled([
     logSpan(
@@ -79,7 +79,7 @@ export default async function HabitsPage() {
       () =>
         withDbRetry(
           'habits.progress',
-          () => getHabitsWithProgress(user.id, user.externalId, dateKey, user.weekStart, cacheSnapshot),
+          () => getHabitsWithProgress(user.id, user.externalId, dateKey, user.weekStart, todaySnapshot),
           { timeoutMs }
         ),
       requestMeta,
@@ -96,15 +96,21 @@ export default async function HabitsPage() {
   let activeHabits: HabitWithProgress[]
   if (activeHabitsResult.status === 'fulfilled') {
     activeHabits = activeHabitsResult.value
-  } else if (staleHabits && (isTimeoutError(activeHabitsResult.reason) || isDatabaseError(activeHabitsResult.reason))) {
-    logWarn('habits.progress:stale-fallback', {
+  } else {
+    const error = activeHabitsResult.reason
+    if (!(isTimeoutError(error) || isDatabaseError(error))) {
+      throw error
+    }
+    logWarn(todaySnapshot ? 'habits.progress:stale-fallback' : 'habits.progress:unavailable', {
+      ...requestMeta,
       cachedDateKey: cacheSnapshot?.dateKey,
-      error: formatError(activeHabitsResult.reason),
+      error: formatError(error),
       requestedDateKey: dateKey,
     })
-    activeHabits = staleHabits
-  } else {
-    throw activeHabitsResult.reason
+    if (!todaySnapshot) {
+      return <HabitProgressLoadFailure />
+    }
+    activeHabits = todaySnapshot.habits
   }
 
   let archivedHabits: ArchivedHabit[] | null = null
