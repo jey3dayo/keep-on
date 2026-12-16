@@ -85,6 +85,8 @@
       "titleNew": "新しい習慣",
       "titleEdit": "習慣を編集",
       "save": "保存",
+      "saving": "保存中…",
+      "saveUnconfirmed": "保存結果を確認できませんでした。再度保存する前に、習慣一覧で反映を確認してください。",
       "nameLabel": "習慣の名前",
       "namePlaceholder": "例: 毎日水を8杯飲む",
       "icon": {
