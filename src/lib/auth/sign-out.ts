@@ -2,8 +2,34 @@
 
 import { ACCESS_LOGOUT_URL } from '@/constants/auth'
 import { clearUserCachesBestEffort } from '@/lib/pwa/clear-user-caches'
+import { clearOfflineCheckins, getAllQueuedCheckins } from '@/lib/pwa/offline-queue'
 
+const INSPECT_TIMEOUT_MS = 700
 const PURGE_TIMEOUT_MS = 700
+
+export type SignOutQueueState = { type: 'empty' } | { type: 'pending'; count: number } | { type: 'unknown' }
+
+export async function inspectSignOutQueue(userId: string | null): Promise<SignOutQueueState> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    const items = await Promise.race([
+      getAllQueuedCheckins(),
+      new Promise<undefined>((resolve) => {
+        timer = setTimeout(resolve, INSPECT_TIMEOUT_MS)
+      }),
+    ])
+    if (!items || (items.length > 0 && !userId)) {
+      return { type: 'unknown' }
+    }
+
+    const count = items.filter((item) => item.userId === userId).length
+    return count > 0 ? { count, type: 'pending' } : { type: 'empty' }
+  } catch {
+    return { type: 'unknown' }
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 function clearLocalIdentityCache(): void {
   try {
@@ -16,7 +42,7 @@ function clearLocalIdentityCache(): void {
 async function purgeThenRedirect(): Promise<void> {
   try {
     await Promise.race([
-      clearUserCachesBestEffort(),
+      Promise.allSettled([clearUserCachesBestEffort(), clearOfflineCheckins()]),
       new Promise<void>((resolve) => setTimeout(resolve, PURGE_TIMEOUT_MS)),
     ])
   } finally {
