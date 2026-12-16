@@ -257,6 +257,20 @@
       "openIssue": "GitHub Issue を開く"
     }
   },
+  "pwa": {
+    "title": "ホーム画面に追加",
+    "description": "アプリのようにすぐアクセスできます",
+    "install": "インストール",
+    "iosBeforeShare": "1. 下部の",
+    "iosShare": "共有",
+    "iosAfterShare": "ボタンをタップ",
+    "iosAdd": "2. 「ホーム画面に追加」を選択",
+    "close": "閉じる",
+    "offline": "オフラインです。接続が回復すると自動的に同期されます。",
+    "updateAvailable": "新しいバージョンが利用可能です",
+    "update": "更新する",
+    "refreshing": "最新の状態に更新中…"
+  },
   "errors": {
     "habits": {
       "forbidden": "この操作を実行する権限がありません"

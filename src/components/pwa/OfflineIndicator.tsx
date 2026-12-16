@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 
 const SURFACE_EXIT_MS = 200
 
 export function OfflineIndicator() {
+  const { t } = useTranslation()
   const isOnline = useOnlineStatus()
   const [shouldRender, setShouldRender] = useState(false)
   const [entered, setEntered] = useState(false)
@@ -52,7 +54,7 @@ export function OfflineIndicator() {
       data-entered={entered ? 'true' : undefined}
       role="status"
     >
-      オフラインです。接続が回復すると自動的に同期されます。
+      {t('pwa.offline')}
     </div>
   )
 }

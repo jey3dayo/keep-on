@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/basics/Button'
+import i18n from '@/lib/i18n'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>
@@ -103,23 +104,23 @@ export function A2HSPrompt() {
 
   const promptBody = deferredPrompt ? (
     <>
-      <p className="pr-6 font-medium text-foreground text-sm">ホーム画面に追加</p>
-      <p className="mt-1 text-muted-foreground text-xs">アプリのようにすぐアクセスできます</p>
+      <p className="pr-6 font-medium text-foreground text-sm">{i18n.t('pwa.title')}</p>
+      <p className="mt-1 text-muted-foreground text-xs">{i18n.t('pwa.description')}</p>
       <Button className="mt-3 w-full" onClick={handleInstall} type="button" variant="default">
-        インストール
+        {i18n.t('pwa.install')}
       </Button>
     </>
   ) : (
     <>
-      <p className="pr-6 font-medium text-foreground text-sm">ホーム画面に追加</p>
+      <p className="pr-6 font-medium text-foreground text-sm">{i18n.t('pwa.title')}</p>
       <p className="mt-2 text-muted-foreground text-xs">
         <span className="inline-flex items-center gap-1">
-          <span>1. 下部の</span>
-          <span className="inline-block rounded bg-muted px-1">共有</span>
-          <span>ボタンをタップ</span>
+          <span>{i18n.t('pwa.iosBeforeShare')}</span>
+          <span className="inline-block rounded bg-muted px-1">{i18n.t('pwa.iosShare')}</span>
+          <span>{i18n.t('pwa.iosAfterShare')}</span>
         </span>
         <br />
-        <span>2. 「ホーム画面に追加」を選択</span>
+        <span>{i18n.t('pwa.iosAdd')}</span>
       </p>
     </>
   )
@@ -132,7 +133,7 @@ export function A2HSPrompt() {
       data-entered={entered ? 'true' : undefined}
     >
       <Button
-        aria-label="閉じる"
+        aria-label={i18n.t('pwa.close')}
         className="absolute top-2 right-2 text-muted-foreground hover:bg-transparent hover:text-foreground"
         onClick={handleDismiss}
         size="icon"
