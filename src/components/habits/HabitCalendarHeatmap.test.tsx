@@ -87,6 +87,18 @@ function renderHeatmap(
   )
 }
 
+function activateDayAction(cell: HTMLElement) {
+  fireEvent.click(cell, { detail: 1 })
+  const summary = screen.getByRole('region', { name: /の情報:/ })
+  fireEvent.click(within(summary).getByRole('button'))
+}
+
+function expectNoMutation() {
+  expect(addCheckinAction).not.toHaveBeenCalled()
+  expect(clearCheckinAction).not.toHaveBeenCalled()
+  expect(removeSkipAction).not.toHaveBeenCalled()
+}
+
 describe('HabitCalendarHeatmap', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -241,12 +253,12 @@ describe('HabitCalendarHeatmap', () => {
     })
   })
 
-  describe('セルタップの挙動', () => {
-    it('未達成セルをタップすると addCheckinAction がそのセルの dateKey で呼ばれる', async () => {
+  describe('選択日の明示操作', () => {
+    it('未達成セルで追加を選ぶと addCheckinAction がそのセルの dateKey で呼ばれる', async () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map(), 3)
 
-      fireEvent.click(screen.getByTitle(targetDate))
+      activateDayAction(screen.getByTitle(targetDate))
 
       await waitFor(() => {
         expect(addCheckinAction).toHaveBeenCalledTimes(1)
@@ -258,11 +270,11 @@ describe('HabitCalendarHeatmap', () => {
       expect(calledOpId).toBeTruthy()
     })
 
-    it('タップごとに異なる opId が addCheckinAction へ渡される', async () => {
+    it('追加操作ごとに異なる opId が addCheckinAction へ渡される', async () => {
       const targetDate = dateKey(1)
       const { rerender } = renderHeatmap(new Map(), 3)
 
-      fireEvent.click(screen.getByTitle(targetDate))
+      activateDayAction(screen.getByTitle(targetDate))
       await waitFor(() => expect(addCheckinAction).toHaveBeenCalledTimes(1))
 
       rerender(
@@ -275,7 +287,7 @@ describe('HabitCalendarHeatmap', () => {
           todayDateKey={todayDateKey}
         />
       )
-      fireEvent.click(screen.getByTitle(`${targetDate} 1/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 1/3回`))
       await waitFor(() => expect(addCheckinAction).toHaveBeenCalledTimes(2))
 
       const firstOpId = vi.mocked(addCheckinAction).mock.calls[0]?.[2]
@@ -283,11 +295,11 @@ describe('HabitCalendarHeatmap', () => {
       expect(firstOpId).not.toBe(secondOpId)
     })
 
-    it('frequency に達したセルをタップすると clearCheckinAction が呼ばれ、成功時にセルが未達成へ戻る', async () => {
+    it('frequency に達した日で全削除を選ぶと clearCheckinAction が呼ばれ、成功時にセルが未達成へ戻る', async () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
 
       await waitFor(() => {
         expect(clearCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, targetDate)
@@ -305,7 +317,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
 
       await waitFor(() => {
         expect(clearCheckinAction).toHaveBeenCalled()
@@ -321,7 +333,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 1]]), 3)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 1/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 1/3回`))
 
       await waitFor(() => {
         expect(addCheckinAction).toHaveBeenCalled()
@@ -332,11 +344,11 @@ describe('HabitCalendarHeatmap', () => {
       expect(appToast.error).toHaveBeenCalled()
     })
 
-    it('スキップ日をタップすると removeSkipAction が呼ばれ、成功時にスキップ表示が解除される', async () => {
+    it('スキップ日の解除を選ぶと removeSkipAction が呼ばれ、成功時にスキップ表示が解除される', async () => {
       const targetDate = dateKey(2)
       renderHeatmap(new Map(), 1, [targetDate])
 
-      fireEvent.click(screen.getByTitle(`${targetDate} スキップ`))
+      activateDayAction(screen.getByTitle(`${targetDate} スキップ`))
 
       await waitFor(() => {
         expect(removeSkipAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, targetDate)
@@ -354,7 +366,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(2)
       renderHeatmap(new Map(), 1, [targetDate])
 
-      fireEvent.click(screen.getByTitle(`${targetDate} スキップ`))
+      activateDayAction(screen.getByTitle(`${targetDate} スキップ`))
 
       await waitFor(() => {
         expect(removeSkipAction).toHaveBeenCalled()
@@ -370,7 +382,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(2)
       renderHeatmap(new Map(), 1, [targetDate])
 
-      fireEvent.click(screen.getByTitle(`${targetDate} スキップ`))
+      activateDayAction(screen.getByTitle(`${targetDate} スキップ`))
 
       await waitFor(() => {
         expect(removeSkipAction).toHaveBeenCalled()
@@ -402,7 +414,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 3, [targetDate])
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/3回・スキップ`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/3回・スキップ`))
 
       await waitFor(() => {
         expect(removeSkipAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, targetDate)
@@ -415,7 +427,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2, [targetDate])
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回・スキップ`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回・スキップ`))
 
       await waitFor(() => {
         expect(removeSkipAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, targetDate)
@@ -428,14 +440,14 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 3, [targetDate])
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/3回・スキップ`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/3回・スキップ`))
       await waitFor(() => expect(removeSkipAction).toHaveBeenCalledTimes(1))
       // スキップ解除後は count はそのまま維持され、スキップ表示だけが消える
       await waitFor(() => {
         expect(screen.getByTitle(`${targetDate} 2/3回`)).toBeInTheDocument()
       })
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/3回`))
       await waitFor(() => expect(addCheckinAction).toHaveBeenCalledTimes(1))
       expect(clearCheckinAction).not.toHaveBeenCalled()
     })
@@ -462,7 +474,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 3, [targetDate])
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/3回・スキップ`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/3回・スキップ`))
 
       await waitFor(() => {
         expect(removeSkipAction).toHaveBeenCalled()
@@ -470,7 +482,7 @@ describe('HabitCalendarHeatmap', () => {
       await waitFor(() => {
         expect(screen.getByText(/2\/3回・スキップ/)).toBeInTheDocument()
       })
-      expect(screen.getByText('タップでスキップを解除')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'スキップを解除' })).toBeInTheDocument()
     })
   })
 
@@ -491,7 +503,7 @@ describe('HabitCalendarHeatmap', () => {
       const { rerender } = renderHeatmap(new Map(), 1)
 
       // タップ（add）を発行するが、サーバー応答はまだ返らない
-      fireEvent.click(screen.getByTitle(targetDate))
+      activateDayAction(screen.getByTitle(targetDate))
       expect(screen.getByTitle(`${targetDate} 1/1回`)).toBeInTheDocument()
 
       // その最中に、サーバーから「まだこのタップを反映していない」古い snapshot が
@@ -531,7 +543,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(2)
       const { rerender } = renderHeatmap(new Map(), 1, [targetDate])
 
-      fireEvent.click(screen.getByTitle(`${targetDate} スキップ`))
+      activateDayAction(screen.getByTitle(`${targetDate} スキップ`))
       // removeSkipAction はまだ解決していないが、楽観表示は即座にスキップ解除される
       expect(screen.queryByTitle(`${targetDate} スキップ`)).not.toBeInTheDocument()
       expect(screen.getByTitle(targetDate)).toBeInTheDocument()
@@ -586,7 +598,7 @@ describe('HabitCalendarHeatmap', () => {
         const targetDate = dateKey(1)
         const { rerender } = renderHeatmap(new Map(), 1)
 
-        fireEvent.click(screen.getByTitle(targetDate))
+        activateDayAction(screen.getByTitle(targetDate))
         expect(screen.getByTitle(`${targetDate} 1/1回`)).toBeInTheDocument()
 
         // まだ add が解決していないのに、その add を既に反映した snapshot（count=1）が届く
@@ -618,7 +630,7 @@ describe('HabitCalendarHeatmap', () => {
         const { rerender } = renderHeatmap(new Map(), 1)
 
         // 1件目のタップが成功する
-        fireEvent.click(screen.getByTitle(dateA))
+        activateDayAction(screen.getByTitle(dateA))
         await act(async () => {
           await Promise.resolve()
         })
@@ -629,7 +641,7 @@ describe('HabitCalendarHeatmap', () => {
         expect(refreshMock).toHaveBeenCalledTimes(1)
 
         // その dispatch の応答がまだ返る前に、別セルの2件目のタップが成功する
-        fireEvent.click(screen.getByTitle(dateB))
+        activateDayAction(screen.getByTitle(dateB))
         await act(async () => {
           await Promise.resolve()
         })
@@ -658,7 +670,7 @@ describe('HabitCalendarHeatmap', () => {
         const { rerender } = renderHeatmap(new Map(), 1, [targetDate])
 
         // 別セルへのタップを1件成功させ、refresh を dispatch させておく（チェックポイントを進める）
-        fireEvent.click(screen.getByTitle(otherDate))
+        activateDayAction(screen.getByTitle(otherDate))
         await act(async () => {
           await Promise.resolve()
         })
@@ -666,7 +678,7 @@ describe('HabitCalendarHeatmap', () => {
         expect(refreshMock).toHaveBeenCalledTimes(1)
 
         // その後スキップ解除タップが成功する
-        fireEvent.click(screen.getByTitle(`${targetDate} スキップ`))
+        activateDayAction(screen.getByTitle(`${targetDate} スキップ`))
         await act(async () => {
           await Promise.resolve()
         })
@@ -694,7 +706,7 @@ describe('HabitCalendarHeatmap', () => {
         const dateB = dateKey(2)
         const { rerender } = renderHeatmap(new Map(), 1)
 
-        fireEvent.click(screen.getByTitle(dateA))
+        activateDayAction(screen.getByTitle(dateA))
         await act(async () => {
           await Promise.resolve()
         })
@@ -702,7 +714,7 @@ describe('HabitCalendarHeatmap', () => {
         expect(refreshMock).toHaveBeenCalledTimes(1)
         refreshMock.mockClear()
 
-        fireEvent.click(screen.getByTitle(dateB))
+        activateDayAction(screen.getByTitle(dateB))
         await act(async () => {
           await Promise.resolve()
         })
@@ -762,9 +774,9 @@ describe('HabitCalendarHeatmap', () => {
       // 1回目: add（失敗する）→ 楽観値 2
       // 2回目: currentCount=2 は frequency に到達しているため clear（成功する）→ 楽観値 0
       // 3回目: currentCount=0 なので add（成功する）→ 楽観値 1
-      fireEvent.click(cell)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
 
       expect(screen.getByTitle(`${targetDate} 1/2回`)).toBeInTheDocument()
 
@@ -801,10 +813,10 @@ describe('HabitCalendarHeatmap', () => {
 
       const cell = screen.getByTitle(`${targetDate} 2/2回`)
       // 1回目: currentCount=2 は frequency 到達 → clear（まだ解決しない）→ 楽観値 0
-      fireEvent.click(cell)
+      activateDayAction(cell)
       expect(screen.getByTitle(targetDate)).toBeInTheDocument()
       // 2回目: clear がまだ未解決の間に積まれるが、楽観値は既に 0 になっているため add と判定される
-      fireEvent.click(cell)
+      activateDayAction(cell)
       expect(screen.getByTitle(`${targetDate} 1/2回`)).toBeInTheDocument()
 
       // taskChainsRef のチェーンが実際に runTask(op1) を起動し、clearCheckinAction を呼んで
@@ -840,7 +852,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       const { rerender } = renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
       await waitFor(() => expect(clearCheckinAction).toHaveBeenCalled())
       // 応答が失敗として扱われるため、いったんは元のカウント（2）へロールバックされる
       await waitFor(() => {
@@ -873,9 +885,9 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(new Map(), 5)
 
       const cell = screen.getByTitle(dateKey(1))
-      fireEvent.click(cell)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
 
       // 楽観値は即座に 3
       expect(cell).toHaveAttribute('title', `${targetDate} 3/5回`)
@@ -890,7 +902,7 @@ describe('HabitCalendarHeatmap', () => {
     })
   })
 
-  describe('連打のキュー処理（進行中のセルへの再タップを破棄しない）', () => {
+  describe('連続操作のキュー処理（進行中の操作も破棄しない）', () => {
     it('同一セルをN回連打すると、サーバー応答を待たずに楽観カウントがN増える', () => {
       // addCheckinAction は解決させず未確定のままにする（連打の取りこぼしがないかを見るため）
       vi.mocked(addCheckinAction).mockImplementation(() => new Promise(() => undefined))
@@ -898,9 +910,9 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(new Map(), 5)
 
       const cell = screen.getByTitle(targetDate)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
 
       // フラッシュ前（同期的な楽観更新の時点）で 3 回ぶん反映されていること
       expect(cell).toHaveAttribute('title', `${targetDate} 3/5回`)
@@ -911,10 +923,10 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(new Map(), 5)
 
       const cell = screen.getByTitle(targetDate)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
 
       await waitFor(() => {
         expect(addCheckinAction).toHaveBeenCalledTimes(4)
@@ -929,7 +941,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
 
       // フラッシュ前でも即座に未達成表示へ戻る
       expect(screen.getByTitle(targetDate)).toBeInTheDocument()
@@ -948,9 +960,9 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(new Map(), 5)
 
       const cell = screen.getByTitle(targetDate)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
-      fireEvent.click(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
+      activateDayAction(cell)
 
       // 3回連打したので楽観値は即座に3
       expect(cell).toHaveAttribute('title', `${targetDate} 3/5回`)
@@ -979,7 +991,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map(), 3)
 
-      fireEvent.click(screen.getByTitle(targetDate))
+      activateDayAction(screen.getByTitle(targetDate))
       // addCheckinAction のモックPromiseを解決させる（マイクロタスクのフラッシュ）
       await act(async () => {
         await Promise.resolve()
@@ -1003,7 +1015,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map(), 3)
 
-      fireEvent.click(screen.getByTitle(targetDate))
+      activateDayAction(screen.getByTitle(targetDate))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1021,7 +1033,7 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(new Map(), 3)
 
       // 1回目: 成功 → デバウンス後に refresh が走る
-      fireEvent.click(screen.getByTitle(successDate))
+      activateDayAction(screen.getByTitle(successDate))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1035,7 +1047,7 @@ describe('HabitCalendarHeatmap', () => {
         error: { message: 'forbidden', name: 'AuthorizationError' },
         ok: false,
       })
-      fireEvent.click(screen.getByTitle(failureDate))
+      activateDayAction(screen.getByTitle(failureDate))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1052,7 +1064,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       const { rerender } = renderHeatmap(new Map(), 3)
 
-      fireEvent.click(screen.getByTitle(targetDate))
+      activateDayAction(screen.getByTitle(targetDate))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1086,7 +1098,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map(), 3)
 
-      fireEvent.click(screen.getByTitle(targetDate))
+      activateDayAction(screen.getByTitle(targetDate))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1108,7 +1120,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 3)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/3回`))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1128,7 +1140,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       const { rerender } = renderHeatmap(new Map([[targetDate, 2]]), 3)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/3回`))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1153,7 +1165,7 @@ describe('HabitCalendarHeatmap', () => {
       expect(screen.getByTitle(`${targetDate} 3/3回`)).toBeInTheDocument()
 
       vi.mocked(addCheckinAction).mockClear()
-      fireEvent.click(screen.getByTitle(`${targetDate} 3/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 3/3回`))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1182,9 +1194,9 @@ describe('HabitCalendarHeatmap', () => {
         3
       )
 
-      fireEvent.click(screen.getByTitle(`${dateA} 2/3回`))
-      fireEvent.click(screen.getByTitle(`${dateB} 2/3回`))
-      fireEvent.click(screen.getByTitle(`${dateC} 2/3回`))
+      activateDayAction(screen.getByTitle(`${dateA} 2/3回`))
+      activateDayAction(screen.getByTitle(`${dateB} 2/3回`))
+      activateDayAction(screen.getByTitle(`${dateC} 2/3回`))
 
       // 単一チェーンで直列実行されるため、3件が順に解決するまでマイクロタスクを複数回進める
       for (let i = 0; i < 30; i++) {
@@ -1217,9 +1229,9 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(new Map(), 3)
 
       // 1つ目: まだ解決しない（pending のまま）
-      fireEvent.click(screen.getByTitle(pendingDate))
+      activateDayAction(screen.getByTitle(pendingDate))
       // 2つ目: 即座に成功し、scheduleRefresh がセットされる
-      fireEvent.click(screen.getByTitle(settledDate))
+      activateDayAction(screen.getByTitle(settledDate))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1260,9 +1272,9 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(new Map(), 3)
 
       // 3セルをほぼ同時にタップする（いずれも即座には解決しない）
-      fireEvent.click(screen.getByTitle(dateA))
-      fireEvent.click(screen.getByTitle(dateB))
-      fireEvent.click(screen.getByTitle(dateC))
+      activateDayAction(screen.getByTitle(dateA))
+      activateDayAction(screen.getByTitle(dateB))
+      activateDayAction(screen.getByTitle(dateC))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1310,7 +1322,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       const { unmount } = renderHeatmap(new Map(), 3)
 
-      fireEvent.click(screen.getByTitle(targetDate))
+      activateDayAction(screen.getByTitle(targetDate))
       await act(async () => {
         await Promise.resolve()
       })
@@ -1379,7 +1391,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
 
       await waitFor(() => {
         expect(appToast.action).toHaveBeenCalledTimes(1)
@@ -1394,7 +1406,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
 
       await waitFor(() => {
         expect(clearCheckinAction).toHaveBeenCalled()
@@ -1407,7 +1419,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 3]]), 3)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 3/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 3/3回`))
       await waitFor(() => expect(appToast.action).toHaveBeenCalledTimes(1))
 
       const options = vi.mocked(appToast.action).mock.calls[0]?.[1]
@@ -1427,7 +1439,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
       await waitFor(() => expect(appToast.action).toHaveBeenCalledTimes(1))
 
       const options = vi.mocked(appToast.action).mock.calls[0]?.[1]
@@ -1450,7 +1462,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 3]]), 3)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 3/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 3/3回`))
       await waitFor(() => expect(appToast.action).toHaveBeenCalledTimes(1))
       const options = vi.mocked(appToast.action).mock.calls[0]?.[1]
 
@@ -1475,7 +1487,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
       await waitFor(() => expect(appToast.action).toHaveBeenCalledTimes(1))
       const options = vi.mocked(appToast.action).mock.calls[0]?.[1]
 
@@ -1503,7 +1515,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
       await waitFor(() => expect(appToast.action).toHaveBeenCalledTimes(1))
       const options = vi.mocked(appToast.action).mock.calls[0]?.[1]
 
@@ -1533,7 +1545,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 3]]), 3)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 3/3回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 3/3回`))
       await waitFor(() => expect(appToast.action).toHaveBeenCalledTimes(1))
       const options = vi.mocked(appToast.action).mock.calls[0]?.[1]
 
@@ -1564,7 +1576,7 @@ describe('HabitCalendarHeatmap', () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
       await waitFor(() => expect(appToast.action).toHaveBeenCalledTimes(1))
       const options = vi.mocked(appToast.action).mock.calls[0]?.[1]
 
@@ -1609,7 +1621,7 @@ describe('HabitCalendarHeatmap', () => {
 
       renderHeatmap(new Map([[targetDate, 2]]), 2)
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 2/2回`))
       await waitFor(() => expect(clearCheckinAction).toHaveBeenCalled())
       await waitFor(() => expect(screen.getByTitle(targetDate)).toBeInTheDocument())
       await waitFor(() => expect(appToast.action).toHaveBeenCalledTimes(1))
@@ -1625,7 +1637,7 @@ describe('HabitCalendarHeatmap', () => {
 
       // 復元が進行中の間に、同じ日付へ別のタップを割り込ませる
       // （復元の pending add が既に反映され表示は 1/2回になっている）
-      fireEvent.click(screen.getByTitle(`${targetDate} 1/2回`))
+      activateDayAction(screen.getByTitle(`${targetDate} 1/2回`))
 
       // 復元中だった1件目を解決する
       await act(async () => {
@@ -1644,38 +1656,61 @@ describe('HabitCalendarHeatmap', () => {
   })
 
   describe('カレンダー外の選択中日情報表示', () => {
-    it('セルをタップすると、情報表示にその日付の回数が反映される', () => {
+    it.each([
+      { count: 0, skip: false, suffix: '', action: '1回追加' },
+      { count: 2, skip: false, suffix: ' 2/2回', action: '9月14日の記録2件をすべて削除' },
+      { count: 1, skip: true, suffix: ' 1/2回・スキップ', action: 'スキップを解除' },
+    ])('日付の初回ポインター選択では記録を変更しない: $action', async ({ count, skip, suffix, action }) => {
+      const targetDate = dateKey(1)
+      renderHeatmap(new Map([[targetDate, count]]), 2, skip ? [targetDate] : [])
+      const cell = screen.getByTitle(`${targetDate}${suffix}`)
+
+      await act(async () => {
+        fireEvent.click(cell, { detail: 1 })
+      })
+
+      expectNoMutation()
+      expect(cell).toHaveAttribute('title', `${targetDate}${suffix}`)
+      expect(cell.closest('[role="gridcell"]')).toHaveAttribute('aria-selected', 'true')
+      expect(screen.getByRole('button', { name: action })).toBeInTheDocument()
+    })
+
+    it('選択日の情報は楽観更新前の件数を表示する', async () => {
       const targetDate = dateKey(1)
       renderHeatmap(new Map([[targetDate, 1]]), 3)
+      await act(async () => {
+        fireEvent.click(screen.getByTitle(`${targetDate} 1/3回`), { detail: 1 })
+      })
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 1/3回`))
-
-      expect(screen.getByText(/2\/3回/)).toBeInTheDocument()
-      expect(screen.getByText('タップで追加')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: '9月14日の情報: 1/3回' })).toBeInTheDocument()
+      expectNoMutation()
     })
 
-    it('スキップ中のセルをタップしてスキップ解除すると、情報表示がその状態を反映する', () => {
-      const targetDate = dateKey(2)
-      renderHeatmap(new Map(), 1, [targetDate])
-
-      fireEvent.click(screen.getByTitle(`${targetDate} スキップ`))
-
-      expect(screen.getByText('タップで追加')).toBeInTheDocument()
-    })
-
-    it('上限に達しているセルを選択しているとき、次のタップで削除される旨のヒントが表示される', () => {
+    it('編集できなくなった日は選択を解除し、再び編集可能でも操作を表示し直さない', () => {
       const targetDate = dateKey(1)
-      renderHeatmap(new Map([[targetDate, 1]]), 2)
+      const checkinCounts = new Map([[targetDate, 2]])
+      const { rerender } = renderHeatmap(checkinCounts, 2)
+      fireEvent.click(screen.getByTitle(`${targetDate} 2/2回`), { detail: 1 })
+      const options = {
+        accentColor: 'oklch(0.70 0.18 145)',
+        checkinCounts,
+        frequency: 2,
+        habitId: DEFAULT_HABIT_ID,
+        months: 1,
+        todayDateKey,
+      }
 
-      fireEvent.click(screen.getByTitle(`${targetDate} 1/2回`))
-
-      expect(screen.getByText('上限に達しています。次のタップで削除されます')).toBeInTheDocument()
+      rerender(<HabitCalendarHeatmap {...options} archived />)
+      expect(screen.queryByRole('button', { name: /すべて削除/ })).not.toBeInTheDocument()
+      rerender(<HabitCalendarHeatmap {...options} />)
+      expect(screen.queryByRole('button', { name: /すべて削除/ })).not.toBeInTheDocument()
+      expectNoMutation()
     })
 
     it('何も操作していないときはプレースホルダ文言が表示される', () => {
       renderHeatmap(new Map(), 1)
 
-      expect(screen.getByText('セルをタップすると、日付と回数がここに表示されます')).toBeInTheDocument()
+      expect(screen.getByText('日付を選ぶと、その日の記録と操作を確認できます')).toBeInTheDocument()
     })
   })
 
@@ -1697,7 +1732,7 @@ describe('HabitCalendarHeatmap', () => {
 
       // 火曜だけを見ると 1/3 で未達成に見えるが、週の合計は 3（frequency と同数）のため
       // 削除（clear）が選ばれるべき
-      fireEvent.click(screen.getByTitle(`${tuesday} 1/3回`))
+      activateDayAction(screen.getByTitle(`${tuesday} 1/3回`))
 
       await waitFor(() => {
         expect(clearCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, tuesday)
@@ -1719,12 +1754,12 @@ describe('HabitCalendarHeatmap', () => {
       ])
       renderHeatmap(counts, 3, [], { period: 'weekly' })
 
-      fireEvent.click(screen.getByTitle(`${tuesday} 1/3回`))
+      activateDayAction(screen.getByTitle(`${tuesday} 1/3回`))
       await waitFor(() => expect(clearCheckinAction).toHaveBeenCalledTimes(1))
       await waitFor(() => expect(screen.getByTitle(tuesday)).toBeInTheDocument())
 
       // 週の合計は 1(月)+0(火)+1(水)=2 < 3 のため、今度は add が選ばれる
-      fireEvent.click(screen.getByTitle(tuesday))
+      activateDayAction(screen.getByTitle(tuesday))
       await waitFor(() => expect(addCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, tuesday, expect.any(String)))
     })
 
@@ -1739,7 +1774,7 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(counts, 3, [], { period: 'daily' })
 
       // 火曜は 1/3（未達成）なので add が選ばれるはず（週次なら 3/3 で clear になっていたはず）
-      fireEvent.click(screen.getByTitle(`${tuesday} 1/3回`))
+      activateDayAction(screen.getByTitle(`${tuesday} 1/3回`))
 
       await waitFor(() => {
         expect(addCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, tuesday, expect.any(String))
@@ -1758,7 +1793,7 @@ describe('HabitCalendarHeatmap', () => {
       ])
       renderHeatmap(counts, 3, [], { period: 'monthly' })
 
-      fireEvent.click(screen.getByTitle(`${dayB} 1/3回`))
+      activateDayAction(screen.getByTitle(`${dayB} 1/3回`))
 
       await waitFor(() => {
         expect(clearCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, dayB)
@@ -1775,7 +1810,7 @@ describe('HabitCalendarHeatmap', () => {
       ])
       renderHeatmap(counts, 2, [], { period: 'weekly' })
 
-      fireEvent.click(screen.getByTitle(tuesday))
+      activateDayAction(screen.getByTitle(tuesday))
 
       await waitFor(() => {
         expect(addCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, tuesday, expect.any(String))
@@ -1792,20 +1827,16 @@ describe('HabitCalendarHeatmap', () => {
       })
     })
 
-    it('選択日情報の「次の操作」表示が、期間満杯時に削除だと分かる内容になっていること', () => {
-      // 週の合計は既に 2（frequency と同数）。火曜(count=0)をタップすると add が選ばれ、
-      // 楽観適用後は週の合計が 3 になり期間満杯（isPeriodFull）かつ選択日の count>0 になるため、
-      // 情報表示は「次のタップで削除されます」を案内すべき
-      const counts = new Map([
-        [monday, 1],
-        [wednesday, 1],
-      ])
-      renderHeatmap(counts, 2, [], { period: 'weekly' })
+    it('期間満杯でも記録がない日には削除操作を表示しない', async () => {
+      renderHeatmap(new Map([[monday, 1], [wednesday, 1]]), 2, [], { period: 'weekly' })
 
-      fireEvent.click(screen.getByTitle(tuesday))
+      await act(async () => {
+        fireEvent.click(screen.getByTitle(tuesday), { detail: 1 })
+      })
 
-      expect(screen.getByText(/1\/2回/)).toBeInTheDocument()
-      expect(screen.getByText('上限に達しています。次のタップで削除されます')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '1回追加' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /すべて削除/ })).not.toBeInTheDocument()
+      expectNoMutation()
     })
 
     it('同一期間内の別日への操作は投入順（直列）に実行される（月曜clear→火曜add）', async () => {
@@ -1824,11 +1855,11 @@ describe('HabitCalendarHeatmap', () => {
       renderHeatmap(counts, 3, [], { period: 'weekly' })
 
       // 月曜: 週合計 3/3 のため clear が選ばれる（まだ解決しない）
-      fireEvent.click(screen.getByTitle(`${monday} 1/3回`))
+      activateDayAction(screen.getByTitle(`${monday} 1/3回`))
       await waitFor(() => expect(clearCheckinAction).toHaveBeenCalledTimes(1))
 
       // 火曜: 月曜の clear が楽観適用済みのため週合計は 0(月)+1(火)+1(水)=2 < 3 となり add が選ばれる
-      fireEvent.click(screen.getByTitle(`${tuesday} 1/3回`))
+      activateDayAction(screen.getByTitle(`${tuesday} 1/3回`))
 
       // 単一チェーンで直列化されているため、月曜の clear が解決するまで火曜の add は呼ばれない
       await act(async () => {
@@ -1863,32 +1894,46 @@ describe('HabitCalendarHeatmap', () => {
       expect(cell).toHaveFocus()
     })
 
-    it('フォーカスしたセルで Enter を押すと、クリックと同じ操作（addCheckinAction）が実行される', async () => {
+    it('上限のセルで Enter を押しても削除せず、明示した操作でのみ削除する', async () => {
       const user = userEvent.setup()
       const targetDate = dateKey(1)
-      renderHeatmap(new Map(), 3)
-
-      const cell = screen.getByTitle(targetDate)
+      renderHeatmap(new Map([[targetDate, 2]]), 2)
+      const cell = screen.getByTitle(`${targetDate} 2/2回`)
       cell.focus()
-      await user.keyboard('{Enter}')
 
-      await waitFor(() => {
-        expect(addCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, targetDate, expect.any(String))
-      })
+      await user.keyboard('{Enter}')
+      const summary = screen.getByRole('region', { name: '9月14日の情報: 2/2回' })
+      expect(summary).toHaveFocus()
+      expectNoMutation()
+      await user.keyboard('{Enter}')
+      expectNoMutation()
+
+      await user.tab()
+      expect(screen.getByRole('button', { name: '9月14日の記録2件をすべて削除' })).toHaveFocus()
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(clearCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, targetDate))
+      expect(summary).toHaveFocus()
     })
 
-    it('フォーカスしたセルで Space を押すと、クリックと同じ操作（addCheckinAction）が実行される', async () => {
+    it('Space は日付を選択し、追加は操作ボタンでのみ行う', async () => {
       const user = userEvent.setup()
       const targetDate = dateKey(1)
-      renderHeatmap(new Map(), 3)
+      renderHeatmap(new Map(), 1)
+      screen.getByTitle(targetDate).focus()
 
-      const cell = screen.getByTitle(targetDate)
-      cell.focus()
       await user.keyboard('[Space]')
+      const summary = screen.getByRole('region', { name: '9月14日の情報: 0/1回' })
+      expect(summary).toHaveFocus()
+      expectNoMutation()
 
+      await user.tab()
+      expect(screen.getByRole('button', { name: '1回追加' })).toHaveFocus()
+      await user.keyboard('[Space]')
       await waitFor(() => {
         expect(addCheckinAction).toHaveBeenCalledWith(DEFAULT_HABIT_ID, targetDate, expect.any(String))
       })
+      expect(summary).toHaveFocus()
+      expect(clearCheckinAction).not.toHaveBeenCalled()
     })
 
     it('disabled なセルはキーボードでフォーカスできない', () => {
@@ -2353,7 +2398,7 @@ describe('HabitCalendarHeatmap', () => {
       expect(removeSkipAction).not.toHaveBeenCalled()
     })
 
-    it('矢印キーでフォーカス移動した後、Enter を押すとその新しいセルに対して1回だけ操作が実行される', async () => {
+    it('矢印キーで移動した日付を Enter で選び、明示操作はその日だけに作用する', async () => {
       // fireEvent.keyDown は keydown イベントを発火するだけで、ネイティブ button の
       // 「Enter で click する」既定動作までは再現しない。既存の Enter/Space テスト
       // （キーボード操作セクション）と同様、その既定動作込みで検証するため userEvent を使う。
@@ -2368,6 +2413,9 @@ describe('HabitCalendarHeatmap', () => {
       const movedCell = screen.getByTitle(nextDate)
       expect(movedCell).toHaveFocus()
 
+      await user.keyboard('{Enter}')
+      expectNoMutation()
+      await user.tab()
       await user.keyboard('{Enter}')
 
       await waitFor(() => {
@@ -2405,7 +2453,7 @@ describe('HabitCalendarHeatmap', () => {
     })
   })
 
-  describe('aria-describedby（次の操作・無効理由）', () => {
+  describe('aria-describedby（日付の選択・無効理由）', () => {
     function getDescription(cell: HTMLElement): HTMLElement | null {
       const id = cell.getAttribute('aria-describedby')
       if (!id) {
@@ -2415,25 +2463,15 @@ describe('HabitCalendarHeatmap', () => {
       return document.getElementById(id)!
     }
 
-    it('未達成セル（有効）の説明は「追加」を含む', () => {
-      renderHeatmap(new Map(), 3)
-      const cell = screen.getByTitle(dateKey(0))
-      const description = getDescription(cell)
+    it('有効なセルの説明は日付を選択する内容で、編集操作を予告しない', () => {
+      const target = dateKey(1)
+      renderHeatmap(new Map([[target, 2]]), 2)
+      const cell = screen.getByTitle(`${target} 2/2回`)
 
-      expect(description).not.toBeNull()
-      expect(description?.textContent).toBe('追加')
+      expect(cell).toHaveAccessibleDescription('選択してこの日の記録を確認')
     })
 
-    it('上限到達セル（有効・削除対象）の説明は件数を含む破壊的操作の説明になる', () => {
-      const targetDate = dateKey(1)
-      renderHeatmap(new Map([[targetDate, 2]]), 2)
-      const cell = screen.getByTitle(`${targetDate} 2/2回`)
-      const description = getDescription(cell)
-
-      expect(description?.textContent).toBe('この日の2件を削除')
-    })
-
-    it('日曜始まりで月をまたぐ週の説明は、楽観的な記録の追加と失敗時の取り消しに追随する', async () => {
+    it('日曜始まりで月をまたぐ週の選択日操作は記録の楽観更新と取り消しに追随する', async () => {
       const record = Promise.withResolvers<void>()
       vi.mocked(addCheckinAction).mockImplementationOnce(async () => {
         await record.promise
@@ -2452,24 +2490,18 @@ describe('HabitCalendarHeatmap', () => {
 
       const previousWeek = screen.getByRole('button', { name: '2026年8月29日、目標3回中2回' })
       const sameWeek = screen.getByRole('button', { name: '2026年8月31日、目標3回中1回' })
-      expect(sameWeek).toHaveAccessibleDescription('追加')
+      fireEvent.click(sameWeek, { detail: 1 })
+      expect(screen.getByRole('button', { name: '1回追加' })).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: '2026年9月1日、記録なし' }))
+      activateDayAction(screen.getByRole('button', { name: '2026年9月1日、記録なし' }))
+      fireEvent.click(sameWeek, { detail: 1 })
+      expect(screen.getByRole('button', { name: '8月31日の記録1件をすべて削除' })).toBeInTheDocument()
+      fireEvent.click(previousWeek, { detail: 1 })
+      expect(screen.getByRole('button', { name: '1回追加' })).toBeInTheDocument()
 
-      expect(sameWeek).toHaveAccessibleDescription('この日の1件を削除')
-      expect(previousWeek).toHaveAccessibleDescription('追加')
-
+      fireEvent.click(sameWeek, { detail: 1 })
       record.resolve()
-      await waitFor(() => expect(sameWeek).toHaveAccessibleDescription('追加'))
-    })
-
-    it('スキップ日の説明は「スキップを解除」になる', () => {
-      const targetDate = dateKey(2)
-      renderHeatmap(new Map(), 1, [targetDate])
-      const cell = screen.getByTitle(`${targetDate} スキップ`)
-      const description = getDescription(cell)
-
-      expect(description?.textContent).toBe('スキップを解除')
+      await waitFor(() => expect(screen.getByRole('button', { name: '1回追加' })).toBeInTheDocument())
     })
 
     it('未来日（無効セル）の説明は理由を含む', () => {
