@@ -14,7 +14,11 @@
     "undo": "{{name}}のチェックインを取り消す",
     "checkin": "{{name}}をチェックイン",
     "decrease": "チェックインを減らす",
-    "increase": "チェックインを増やす"
+    "increase": "チェックインを増やす",
+    "loadFailure": {
+      "title": "今日の記録を取得できませんでした",
+      "previousDate": "前回の記録の対象日：{{date}}"
+    }
   },
   "analytics": {
     "loading": "アナリティクスを読み込んでいます…",
