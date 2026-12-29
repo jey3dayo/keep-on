@@ -3,23 +3,13 @@ paths:
   - "src/**/*.{ts,tsx,js,jsx}"
 ---
 
-# Ultracite Code Standards
+# Biome Code Standards
 
-このプロジェクトでは [Ultracite](https://ultracite.js.org/) を使用してコードフォーマットとLintを管理しています。
+このプロジェクトでは [Biome](https://biomejs.dev/) を使用してコードフォーマットとLintを管理しています。
 
 ## 基本設定
 
-設定ファイル: `biome.jsonc`
-
-```jsonc
-{
-  "extends": [
-    "ultracite/biome/core",
-    "ultracite/biome/react",
-    "ultracite/biome/next",
-  ],
-}
-```
+設定ファイル: `biome.jsonc`（外部プリセットは使わず、実効ルールをすべてこのファイルに明示している）
 
 ## フォーマットルール
 
