@@ -35,7 +35,7 @@ gh-actions-lock = "github:github/gh-actions-lock"
 # ========================================
 
 [tasks.format]
-description = "Ultracite(Biome)でソース全体を整形 + Taplo + Markdownlint"
+description = "Biomeでソース全体を整形 + Taplo + Markdownlint"
 run = [
   "pnpm run format",
   "taplo fmt mise.toml",
@@ -55,7 +55,7 @@ description = "E2Eファイルの型チェックのみ"
 run = "pnpm test:e2e:types"
 
 [tasks."lint:biome"]
-description = "Ultracite(Biome)のチェックのみ"
+description = "Biomeのチェックのみ"
 run = "pnpm run lint"
 
 [tasks."lint:md"]
