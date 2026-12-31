@@ -38,8 +38,8 @@ KeepOn は、習慣形成をサポートするモダンな Web アプリケー�
 - バリデーション: Valibot
 - エラーハンドリング: byethrow (Result 型) + error-factory
 - 環境変数: dotenvx
-- リンター/フォーマッター: Biome (Ultracite)
-- テスト: Vitest + React Testing Library
+- リンター/フォーマッター: Biome
+- テスト: Vite+（Vitest）+ React Testing Library
 - E2E テスト: Playwright
 - コンポーネント開発: Storybook
 - エラー監視: Sentry (Cloudflare Workers)
@@ -113,7 +113,7 @@ http://localhost:3000 でアプリが起動します。
 
 ## テスト
 
-### ユニットテスト（Vitest）
+### ユニットテスト（Vite+ / Vitest）
 
 ```bash
 pnpm test              # watch モードでテスト実行
@@ -140,7 +140,7 @@ pnpm test:storybook:browser # ブラウザでのスモークテスト
 
 ## コマンド
 
-Vitest・Playwright・Storybook のテストコマンドは[テスト](#テスト)を参照してください。
+Vite+（Vitest）・Playwright・Storybook のテストコマンドは[テスト](#テスト)を参照してください。
 
 ```bash
 # 開発
