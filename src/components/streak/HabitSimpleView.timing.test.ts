@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { HABIT_INVERSION_DURATION_MS, PROGRESS_RING_MAX_DURATION_MS } from '@/constants/interaction'
 import {
   COMPLETION_PULSE_BASE_DELAY_MS,

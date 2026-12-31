@@ -1,6 +1,6 @@
 import '@/lib/i18n'
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { DashboardStatsCard } from './DashboardStatsCard'
 
 describe('DashboardStatsCard', () => {

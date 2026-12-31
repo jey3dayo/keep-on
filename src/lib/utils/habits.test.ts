@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import type { Period } from '@/constants/habit'
 import { filterHabitsByPeriod, selectTodayHabits } from '@/lib/utils/habits'
 import type { HabitWithProgress } from '@/types/habit'

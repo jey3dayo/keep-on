@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { habits } from '@/db/schema'
 import { AuthorizationError, getHabitAuthorizationClientMessage } from '@/lib/errors/habit'
 import { getHabitById } from '@/lib/queries/habit'

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 vi.mock('drizzle-orm', () => ({
   and: (...conditions: unknown[]) => ({ conditions, op: 'and' }),

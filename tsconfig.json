@@ -38,7 +38,7 @@
     "**/*.spec.tsx",
     "**/*.stories.ts",
     "**/*.stories.tsx",
-    "vitest.config.ts",
+    "vite.config.ts",
     "vitest.setup.ts",
     ".storybook",
     "tmp",

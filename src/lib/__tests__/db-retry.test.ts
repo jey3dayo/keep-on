@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { RETRY_MAX_ATTEMPTS } from '@/constants/retry'
 import { withDbRetry } from '../db-retry'
 

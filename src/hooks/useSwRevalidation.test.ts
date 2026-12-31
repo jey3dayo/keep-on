@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { SW_MSG_NAV_AUTH_LOST, SW_MSG_NAV_REVALIDATED, SW_MSG_NAV_STALE_SERVED } from '@/constants/pwa'
 import { useSwRevalidation } from './useSwRevalidation'
 

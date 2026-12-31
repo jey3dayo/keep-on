@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { habits } from '@/db/schema'
 import { deleteCheckinsByHabitAndDate } from '@/lib/queries/checkin'
 import { getHabitById } from '@/lib/queries/habit'

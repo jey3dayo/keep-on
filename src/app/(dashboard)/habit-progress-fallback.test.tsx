@@ -1,6 +1,6 @@
 import '@/lib/i18n'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test'
 import { getHabitsCacheSnapshot, setHabitsCache } from '@/lib/cache/habit-cache'
 import { getHabitsWithProgress } from '@/lib/queries/habit'
 import type { HabitWithProgress } from '@/types/habit'

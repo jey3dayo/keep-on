@@ -53,7 +53,7 @@ export const Multiple: Story = {
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = await import('vitest')
+  const { describe, expect, it } = await import('vite-plus/test')
   const { renderStory } = await import('@/lib/storybook')
 
   describe(`${meta.title} Stories`, () => {

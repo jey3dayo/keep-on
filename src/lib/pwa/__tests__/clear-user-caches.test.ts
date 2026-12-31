@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { SW_MSG_CLEAR_USER_CACHE } from '@/constants/pwa'
 import { clearUserCachesBestEffort, isUserCacheablePathname } from '@/lib/pwa/clear-user-caches'
 

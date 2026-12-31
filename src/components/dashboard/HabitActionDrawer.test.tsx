@@ -2,7 +2,7 @@ import '@/lib/i18n'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useCallback, useState } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { HabitActionDrawer } from './HabitActionDrawer'
 
 const { mockPush } = vi.hoisted(() => ({ mockPush: vi.fn() }))

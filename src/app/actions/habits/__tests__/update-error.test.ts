@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { GENERIC_ACTION_ERROR_MESSAGE } from '@/lib/errors/serializable'
 import { updateHabit } from '@/lib/queries/habit'
 import { getCurrentUserId } from '@/lib/user'

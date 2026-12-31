@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createLocalJWKSet, exportJWK, generateKeyPair, type JWK, SignJWT } from 'jose'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
 import { getAccessIdentity, verifyAccessJwt } from '@/lib/auth/access'
 
 const TEAM_DOMAIN = 'example.cloudflareaccess.com'

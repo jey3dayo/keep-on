@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { AuthorizationError, DatabaseError, UnauthorizedError, ValidationError } from '../habit'
 import { formatSerializableError, serializeHabitError } from '../serializable'
 

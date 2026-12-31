@@ -1,6 +1,6 @@
 import '@/lib/i18n'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { OFFLINE_CHECKINS_CHANGED, SW_MSG_QUEUE_CHANGES_SUPPORTED } from '@/constants/pwa'
 import { SyncProvider } from '@/contexts/SyncContext'
 import type { QueuedCheckin } from '@/lib/pwa/offline-queue'

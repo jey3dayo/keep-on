@@ -1,6 +1,6 @@
 import '@/lib/i18n'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { DayStartHourSettings } from './DayStartHourSettings'
 
 const { updateDayStartHourActionMock, toastSuccessMock, toastErrorMock } = vi.hoisted(() => ({

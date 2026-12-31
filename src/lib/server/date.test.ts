@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { getServerCookie } from '@/lib/server/cookies'
 import { formatDateKey } from '@/lib/utils/date'
 import { getServerDateKey } from './date'

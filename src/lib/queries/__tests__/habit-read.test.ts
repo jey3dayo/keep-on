@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { calculateStreakFromCheckins, type HabitSchedule } from '../habit-read'
 
 const dailyHabit = (frequency = 1): HabitSchedule => ({

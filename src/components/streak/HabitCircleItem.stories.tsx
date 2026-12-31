@@ -70,7 +70,7 @@ export const WithFrequency: Story = {
 }
 
 if (import.meta.vitest) {
-  const { describe, expect, it } = await import('vitest')
+  const { describe, expect, it } = await import('vite-plus/test')
   const { render } = await import('@testing-library/react')
 
   describe('HabitCircleItem Stories', () => {
