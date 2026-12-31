@@ -4,8 +4,8 @@
     "noEmit": true,
     "types": [
       "node",
-      "vitest/globals",
-      "vitest/importMeta",
+      "vite-plus/test/globals",
+      "vite-plus/test/importMeta",
       "@testing-library/jest-dom",
       "@cloudflare/workers-types"
     ]
