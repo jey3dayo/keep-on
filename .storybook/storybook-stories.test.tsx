@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { renderStory } from '@/lib/storybook'
 import calendarMeta, { Empty as EmptyCalendar } from '../src/components/habits/HabitCalendarHeatmap.stories'
 

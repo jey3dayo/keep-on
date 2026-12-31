@@ -1,5 +1,5 @@
 import { revalidatePath } from 'next/cache'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { updateUserSettings } from '@/lib/queries/user-settings'
 import type { UserSettings } from '@/types/user-settings'
 import { updateUserSettingsAction } from '../updateUserSettings'

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentProps, ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { GENERIC_ACTION_ERROR_MESSAGE } from '@/lib/errors/serializable'
 import { HabitActionDialog } from './HabitActionDialog'
 

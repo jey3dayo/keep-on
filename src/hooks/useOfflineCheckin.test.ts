@@ -1,6 +1,6 @@
 import { isCuid } from '@paralleldrive/cuid2'
 import { renderHook, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { SW_SYNC_TAG } from '@/constants/pwa'
 import { useOfflineCheckin } from './useOfflineCheckin'
 

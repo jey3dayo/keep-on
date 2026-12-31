@@ -1,5 +1,5 @@
 import { Result } from '@praha/byethrow'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { ValidationError } from '@/lib/errors/habit'
 import { validateHabitInput } from '../habit'
 

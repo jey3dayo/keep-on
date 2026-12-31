@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { invalidateAnalyticsCache } from '@/lib/cache/analytics-cache'
 import { invalidateHabitsCache } from '@/lib/cache/habit-cache'
 import { invalidateUserCache } from '@/lib/cache/user-cache'

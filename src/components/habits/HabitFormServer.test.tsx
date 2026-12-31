@@ -1,7 +1,7 @@
 import '@/lib/i18n'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { DEFAULT_HABIT_PERIOD } from '@/constants/habit'
 import type { Habit } from '@/types/habit'
 import { HabitFormServer } from './HabitFormServer'

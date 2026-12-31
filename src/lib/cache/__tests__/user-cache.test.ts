@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { getKV } from '@/lib/cache/kv'
 import { getUserFromCache } from '@/lib/cache/user-cache'
 import type { KVNamespace } from '@/types/cloudflare'

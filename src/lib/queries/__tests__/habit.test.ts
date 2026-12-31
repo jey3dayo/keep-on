@@ -1,5 +1,5 @@
 import type { InferSelectModel } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import * as habitQueries from '../habit'
 
 type Habit = InferSelectModel<typeof import('@/db/schema').habits>

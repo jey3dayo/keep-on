@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { buildCacheKey, serializeCacheData, validateCachedData } from '../analytics-cache.pure'
 
 describe('analytics-cache.pure', () => {

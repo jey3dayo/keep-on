@@ -1,6 +1,6 @@
 import '@/lib/i18n'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { updateWeekStartAction } from '@/app/actions/settings/updateWeekStart'
 import { IdentityProvider } from '@/contexts/IdentityContext'
 import { syncUser } from '@/lib/user'

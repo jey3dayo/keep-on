@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createElement } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { PAGE_SWIPE_VELOCITY_THRESHOLD_PX_PER_MS } from '@/constants/interaction'
 import { getPageSwipeOffset, getPageSwipeTarget, getSwipeIntent, usePageSwipe } from './usePageSwipe'
 

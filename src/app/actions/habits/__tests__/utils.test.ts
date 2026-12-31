@@ -1,5 +1,5 @@
 import { revalidatePath } from 'next/cache'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { habits } from '@/db/schema'
 import { invalidateAnalyticsCache } from '@/lib/cache/analytics-cache'
 import { invalidateHabitsCache } from '@/lib/cache/habit-cache'

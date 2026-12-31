@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { ACCESS_LOGOUT_URL } from '@/constants/auth'
 import { signOut } from './sign-out'
 
