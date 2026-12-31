@@ -52,8 +52,7 @@ resource "cloudflare_zero_trust_access_application" "keep_on_public_assets" {
   destinations = [
     { type = "public", uri = "keep-on.jey3dayo.net/_next/static/*" },
     # ブラウザは manifest を無認証で取得するため bypass が無いと PWA の導入・更新が壊れる。
-    # 旧 /manifest.json は廃止済み（969f7e4）なので .webmanifest だけを対象にする
-    { type = "public", uri = "keep-on.jey3dayo.net/manifest.webmanifest" },
+    { type = "public", uri = "keep-on.jey3dayo.net/manifest.*" },
     { type = "public", uri = "keep-on.jey3dayo.net/sw.js" },
     { type = "public", uri = "keep-on.jey3dayo.net/icon-*.png" },
     { type = "public", uri = "keep-on.jey3dayo.net/apple-touch-icon.png" },
@@ -69,10 +68,6 @@ resource "cloudflare_zero_trust_access_application" "keep_on_public_assets" {
   }]
 }
 
-# ヘルスチェック用の専用 URL。Sentry Uptime Bot が未認証で GET する。
-# destinations は 1 アプリ 5 件まで（error 12130）で keep_on_public_assets は既に 5 件埋まっているため、
-# 別アプリに分けて 1 件だけ bypass する。サーバー関数の処理経路が生きていることを確認するだけで、
-# 秘密情報・環境変数は返さない。
 resource "cloudflare_zero_trust_access_application" "keep_on_healthz" {
   account_id       = var.account_id
   name             = "keep-on-healthz"
