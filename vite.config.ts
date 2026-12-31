@@ -2,12 +2,15 @@ import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite-plus'
 
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: mode === 'test' ? [react()] : [],
   resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
-    },
+    alias:
+      mode === 'test'
+        ? {
+            '@': path.resolve(import.meta.dirname, './src'),
+          }
+        : {},
   },
   test: {
     environment: 'jsdom',
@@ -31,4 +34,4 @@ export default defineConfig({
     include: ['**/*.test.{js,mjs,cjs,ts,mts,cts,jsx,tsx}', '**/*.spec.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     setupFiles: ['./vitest.setup.ts'],
   },
-})
+}))
