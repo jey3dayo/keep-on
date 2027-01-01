@@ -3,6 +3,40 @@ variable "account_id" {
   type        = string
 }
 
+locals {
+  access_destination_limit = 5
+
+  access_destinations = {
+    keep_on_public_assets = [
+      { type = "public", uri = "keep-on.jey3dayo.net/_next/static/*" },
+      # ブラウザは manifest を無認証で取得するため bypass が無いと PWA の導入・更新が壊れる。
+      { type = "public", uri = "keep-on.jey3dayo.net/manifest.*" },
+      { type = "public", uri = "keep-on.jey3dayo.net/sw.js" },
+      { type = "public", uri = "keep-on.jey3dayo.net/icon-*.png" },
+      { type = "public", uri = "keep-on.jey3dayo.net/apple-touch-icon.png" },
+    ]
+    keep_on_healthz = []
+  }
+}
+
+check "access_destination_limit" {
+  assert {
+    condition = alltrue([
+      for name, destinations in local.access_destinations :
+      length(destinations) <= local.access_destination_limit
+    ])
+    error_message = format(
+      "Cloudflare Access allows at most %d destinations per application (error 12130); over limit: %s",
+      local.access_destination_limit,
+      join(", ", [
+        for name, destinations in local.access_destinations :
+        "${name} has ${length(destinations)}"
+        if length(destinations) > local.access_destination_limit
+      ]),
+    )
+  }
+}
+
 # アプリ本体。全パスを Access（Google ログイン + owner 限定）で保護する。
 resource "cloudflare_zero_trust_access_application" "keep_on" {
   account_id       = var.account_id
@@ -49,14 +83,7 @@ resource "cloudflare_zero_trust_access_application" "keep_on_public_assets" {
   http_only_cookie_attribute = false
   options_preflight_bypass   = false
 
-  destinations = [
-    { type = "public", uri = "keep-on.jey3dayo.net/_next/static/*" },
-    # ブラウザは manifest を無認証で取得するため bypass が無いと PWA の導入・更新が壊れる。
-    { type = "public", uri = "keep-on.jey3dayo.net/manifest.*" },
-    { type = "public", uri = "keep-on.jey3dayo.net/sw.js" },
-    { type = "public", uri = "keep-on.jey3dayo.net/icon-*.png" },
-    { type = "public", uri = "keep-on.jey3dayo.net/apple-touch-icon.png" },
-  ]
+  destinations = local.access_destinations.keep_on_public_assets
 
   policies = [{
     name       = "bypass-public-assets"
